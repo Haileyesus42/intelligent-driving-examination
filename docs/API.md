@@ -7,7 +7,7 @@ JSON over HTTPS. Errors: `{ "error": { "code", "message" } }`. All writes need h
 | GET | `/api/health`, `/api/ready` | none | Liveness / readiness |
 | GET | `/api/config` | none | `{ demoMode, version }` |
 | POST | `/api/auth/login` | none | Rate limited. Same error for unknown user and wrong password |
-| POST | `/api/auth/logout` | any | Clears cookie |
+| POST | `/api/auth/logout` | any | Revokes this sign-in and clears the cookie; audited as `auth.logout` |
 | GET | `/api/auth/me` | none | `{ user }` or `{ user: null }` |
 | GET | `/api/sessions` | all | Reviewers: assigned sessions only, identity hidden |
 | GET | `/api/sessions/:id` | all | Faults, score, telemetry, observations. Logs a `session.view` audit event |
@@ -36,3 +36,19 @@ Staff (manager): `POST /api/sessions/:id/candidate-access` (returns `{code, expi
 
 Candidate (cookie `fetena_cand`): `POST /api/candidate/login {code, id}`, `POST /api/candidate/logout`, `GET /api/candidate/me`, `POST /api/candidate/appeals {faultId, text}`, `POST /api/candidate/requests {kind, note}`. See `CANDIDATE-PORTAL.md`.
 
+
+## Independent assessment (advisory)
+Never changes a fault, score, appeal or candidate report. Full schemas: `proposals/A2-A3-independent-assessment.md`.
+
+| Route | Who | Notes |
+|---|---|---|
+| `GET /api/users?role=assessor` | manager | |
+| `POST /api/sessions/:id/assessments` | manager | `{assessorIds}`, 1 to 5 |
+| `GET /api/assessments` | manager, auditor, assessor (own) | |
+| `GET /api/assessments/:id` | its assessor | no candidate, system result or gaze |
+| `PUT /api/assessments/:id/draft` | its assessor | `{revision, entries, note}` |
+| `POST /api/assessments/:id/submit` | its assessor | locks |
+| `POST /api/assessments/:id/void` | manager | unsubmitted only |
+| `GET /api/sessions/:id/comparison` | manager, auditor, assessor after submitting | |
+
+`/api/sessions*` and `/api/appeals*` refuse assessors.

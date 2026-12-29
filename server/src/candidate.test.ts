@@ -33,6 +33,15 @@ const me = (h: Record<string, string>) => app.inject({ method: 'GET', url: '/api
 const appeal = (h: Record<string, string>, body: unknown) => app.inject({ method: 'POST', url: '/api/candidate/appeals', headers: h, payload: body as object });
 
 describe('access codes', () => {
+  it('keeps the first appeal deadline when a new code is issued', async () => {
+    const first = await release('S-0418');
+    const moved = new Date(Date.now() + 60_000).toISOString();
+    db.prepare("UPDATE candidate_access SET appeal_until = ? WHERE session_id = 'S-0418'").run(moved);
+    const again = await release('S-0418');
+    expect(again.code).not.toBe(first.code);
+    expect(again.appealUntil).toBe(moved);
+    expect(db.prepare("SELECT appeal_until FROM candidate_access WHERE session_id = 'S-0418'").get()).toEqual({ appeal_until: moved });
+  });
   it('are 12 unambiguous characters, formatted in groups, and parsed leniently', () => {
     const c = newCode(); expect(c).toMatch(/^[ABCDEFGHJKMNPQRSTUVWXYZ2-9]{12}$/);
     expect(formatCode(c)).toMatch(/^.{4}-.{4}-.{4}$/);

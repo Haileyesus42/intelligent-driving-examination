@@ -33,17 +33,20 @@ export async function candidateRoutes(app: FastifyInstance): Promise<void> {
     const code = newCode();
     const now = Date.now(), day = 86_400_000;
     const issued = new Date(now).toISOString(), expires = new Date(now + app.cfg.CANDIDATE_LINK_DAYS * day).toISOString(), until = new Date(now + app.cfg.APPEAL_WINDOW_DAYS * day).toISOString();
+    let appealUntil = until;
     app.db.transaction(() => {
-      const had = app.db.prepare('SELECT 1 AS x FROM candidate_access WHERE session_id = ?').get(id);
+      const had = app.db.prepare('SELECT appeal_until FROM candidate_access WHERE session_id = ?').get(id) as { appeal_until: string } | undefined;
+      // The appeal window starts at first release. A new code must not move a legal deadline.
+      if (had) appealUntil = had.appeal_until;
       app.db.prepare(
         `INSERT INTO candidate_access (session_id, code_hash, issued_by, issued_at, expires_at, appeal_until) VALUES (?,?,?,?,?,?)
          ON CONFLICT(session_id) DO UPDATE SET code_hash = excluded.code_hash, issued_by = excluded.issued_by, issued_at = excluded.issued_at,
-           expires_at = excluded.expires_at, appeal_until = excluded.appeal_until, failed_attempts = 0, locked_until = NULL, last_login_at = NULL`,
-      ).run(id, hashCode(secret, code), req.user.sub, issued, expires, until);
-      appendAudit(app.db, { actorId: req.user.sub, actorRole: req.user.role, action: had ? 'candidate.access_reissued' : 'candidate.access_issued', entity: `session:${id}`, detail: { expiresAt: expires, appealUntil: until } });
+           expires_at = excluded.expires_at, failed_attempts = 0, locked_until = NULL, last_login_at = NULL`,
+      ).run(id, hashCode(secret, code), req.user.sub, issued, expires, appealUntil);
+      appendAudit(app.db, { actorId: req.user.sub, actorRole: req.user.role, action: had ? 'candidate.access_reissued' : 'candidate.access_issued', entity: `session:${id}`, detail: { expiresAt: expires, appealUntil } });
     })();
     // The code is shown once, here. Only a keyed hash is stored.
-    return { code: formatCode(code), expiresAt: expires, appealUntil: until };
+    return { code: formatCode(code), expiresAt: expires, appealUntil };
   });
 
   app.get('/api/sessions/:id/candidate-access', { preHandler: [app.authenticate, app.requireRole('manager', 'auditor')] }, async (req) => {

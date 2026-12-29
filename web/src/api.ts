@@ -1,5 +1,6 @@
 import type { AppealAction } from '@fetena/shared';
-import type { CandidateAccessStatus, CandidateReport, CandidateRequestRow, AppealDetail, Device, AppealListItem, AuditEvent, AuditVerification, Oversight, SessionDetail, SessionSummary, Track, User } from './types';
+import { t } from './design/strings';
+import type { AssessmentEntry, AssessmentRow, AssessmentWork, Comparison, CandidateAccessStatus, CandidateReport, CandidateRequestRow, AppealDetail, Device, AppealListItem, AuditEvent, AuditVerification, Oversight, SessionDetail, SessionSummary, Track, User } from './types';
 
 export class ApiError extends Error {
   constructor(public status: number, public code: string, message: string) {
@@ -7,16 +8,43 @@ export class ApiError extends Error {
   }
 }
 
+/** Fired when a signed-in staff request is refused because the session is gone. */
+export const SESSION_EXPIRED = 'fetena:session-expired';
+
+/** What the person can do about it, never the parser's or the validator's own words. */
+function explain(status: number, method: string, data: { error?: { code?: string; message?: string; requestId?: string } } | null): string {
+  if (status === 429) return t('errBusy');
+  if (status >= 500) return data?.error?.requestId ? t('errServerRef', { ref: data.error.requestId }) : t('errServer');
+  // A page asking for a record the server cannot parse is an address that leads nowhere.
+  if (method === 'GET' && (status === 404 || data?.error?.code === 'invalid_input')) return t('errNotFound');
+  return data?.error?.message ?? t('errServer');
+}
+
 async function call<T>(method: string, url: string, body?: unknown): Promise<T> {
-  const res = await fetch(url, {
-    method,
-    credentials: 'same-origin',
-    headers: { ...(body !== undefined ? { 'content-type': 'application/json' } : {}), 'x-requested-with': 'fetena' },
-    ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
-  });
+  let res: Response;
+  try {
+    res = await fetch(url, {
+      method,
+      credentials: 'same-origin',
+      headers: { ...(body !== undefined ? { 'content-type': 'application/json' } : {}), 'x-requested-with': 'fetena' },
+      ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
+    });
+  } catch {
+    throw new ApiError(0, 'network', t('errNetwork'));
+  }
+  if (res.status === 401 && !url.startsWith('/api/candidate/') && url !== '/api/auth/login') window.dispatchEvent(new Event(SESSION_EXPIRED));
   const text = await res.text();
-  const data = text ? JSON.parse(text) : null;
-  if (!res.ok) throw new ApiError(res.status, data?.error?.code ?? 'error', data?.error?.message ?? `Request failed (${res.status})`);
+  let data;
+  try {
+    data = text ? JSON.parse(text) : null;
+  } catch {
+    // Usually a proxy or an outage page in place of the server's reply.
+    throw new ApiError(res.status, 'bad_reply', t('errReply'));
+  }
+  if (!res.ok) {
+    const missing = method === 'GET' && (res.status === 404 || data?.error?.code === 'invalid_input');
+    throw new ApiError(res.status, missing ? 'not_found' : data?.error?.code ?? 'error', explain(res.status, method, data));
+  }
   return data as T;
 }
 
@@ -25,6 +53,14 @@ export const api = {
   me: () => call<{ user: User | null }>('GET', '/api/auth/me'),
   login: (username: string, password: string) => call<{ user: User }>('POST', '/api/auth/login', { username, password }),
   logout: () => call<{ ok: boolean }>('POST', '/api/auth/logout'),
+  assessors: () => call<{ users: { id: string; name: string }[] }>('GET', '/api/users?role=assessor'),
+  assign: (sessionId: string, assessorIds: string[]) => call<{ assessments: { id: string }[] }>('POST', `/api/sessions/${sessionId}/assessments`, { assessorIds }),
+  assessments: () => call<{ assessments: AssessmentRow[] }>('GET', '/api/assessments'),
+  assessment: (id: string) => call<AssessmentWork>('GET', `/api/assessments/${id}`),
+  saveDraft: (id: string, body: { revision: number; entries: AssessmentEntry[]; note: string }) => call<{ revision: number }>('PUT', `/api/assessments/${id}/draft`, body),
+  submitAssessment: (id: string, revision: number) => call<{ total: number; passed: boolean }>('POST', `/api/assessments/${id}/submit`, { revision }),
+  voidAssessment: (id: string, reason: string) => call<{ status: string }>('POST', `/api/assessments/${id}/void`, { reason }),
+  comparison: (sessionId: string) => call<Comparison>('GET', `/api/sessions/${sessionId}/comparison`),
   sessions: () => call<{ sessions: SessionSummary[] }>('GET', '/api/sessions'),
   session: (id: string) => call<SessionDetail>('GET', `/api/sessions/${id}`),
   track: (id: string) => call<Track>('GET', `/api/tracks/${id}`),

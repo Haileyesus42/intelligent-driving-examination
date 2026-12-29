@@ -1,0 +1,44 @@
+/* Fetena design tokens. The single source for colour, type, space, shape, motion and density.
+   Dark is the default; set data-theme="light" on the .fx root for light. New UI uses only these (--fx-*). */
+.fx{
+  color-scheme:dark;
+  /* surfaces */
+  --fx-bg:light-dark(#eef1f3,#090d10);
+  --fx-surface:light-dark(#ffffff,#10161a);
+  --fx-raised:light-dark(#f6f8f9,#161e24);
+  --fx-hover:light-dark(#e8eef1,#1d272e);
+  --fx-selected:light-dark(#d9ecf2,#12303b);
+  --fx-line:light-dark(#d3dbdf,#263239);
+  --fx-line-strong:light-dark(#8e9ca3,#566873);
+  /* text */
+  --fx-text:light-dark(#101b21,#e6edf0);
+  --fx-muted:light-dark(#47595f,#9fb0b8);
+  --fx-on-accent:light-dark(#ffffff,#04161c);
+  --fx-accent:light-dark(#0a6477,#56c4d8);
+  /* operational status */
+  --fx-ok:light-dark(#1d6b3a,#5fd08a);        --fx-ok-bg:light-dark(#e1f2e7,#0f2a1a);
+  --fx-warn:light-dark(#7d5200,#f0b94d);      --fx-warn-bg:light-dark(#fbefd6,#2e2309);
+  --fx-crit:light-dark(#b0270f,#ff8a70);      --fx-crit-bg:light-dark(#fce6e1,#36150f);
+  --fx-info:light-dark(#1d5aa8,#85b8ff);      --fx-info-bg:light-dark(#e3eefc,#10233f);
+  --fx-neutral:light-dark(#47595f,#a8b8bf);   --fx-neutral-bg:light-dark(#e9edef,#1b252b);
+  /* evidence states */
+  --fx-ev-provisional:light-dark(#6d3fb0,#c3a2ff); --fx-ev-provisional-bg:light-dark(#efe7fb,#24173b);
+  /* type */
+  --fx-font:Inter,"Noto Sans Ethiopic",system-ui,sans-serif;
+  --fx-mono:ui-monospace,"JetBrains Mono","SFMono-Regular",Menlo,Consolas,monospace;
+  --fx-t-xs:11px; --fx-t-sm:12px; --fx-t-md:13px; --fx-t-lg:15px; --fx-t-xl:18px;
+  /* space: 4px grid */
+  --fx-s1:4px; --fx-s2:8px; --fx-s3:12px; --fx-s4:16px; --fx-s5:24px; --fx-s6:32px;
+  /* shape */
+  --fx-r1:2px; --fx-r2:4px; --fx-r3:6px;
+  --fx-e1:0 1px 2px rgba(0,0,0,.35); --fx-e2:0 8px 24px rgba(0,0,0,.45);
+  /* interaction */
+  --fx-focus:2px solid var(--fx-accent);
+  --fx-fast:80ms; --fx-base:160ms;
+  /* density (compact is the default) */
+  --fx-row:28px; --fx-control:28px; --fx-pad-x:8px;
+}
+.fx[data-theme=light]{color-scheme:light}
+.fx[data-density=comfortable]{--fx-row:40px;--fx-control:36px;--fx-pad-x:12px}
+@media(pointer:coarse){.fx{--fx-row:44px;--fx-control:44px}}
+@media(prefers-reduced-motion:reduce){.fx{--fx-fast:0ms;--fx-base:0ms}}

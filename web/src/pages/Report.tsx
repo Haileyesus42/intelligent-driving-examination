@@ -82,7 +82,7 @@ export function ReportPage() {
                 </section>
                 <section className="sec">
                   <h2>If you disagree</h2>
-                  <p>Appeal any fault. Automatic re-check; blind reviewer; two-reviewer override.</p>
+                  <p>You may ask for a review of one fault, once. A reviewer who does not see your name looks at it. Removing a fault needs a second reviewer. Sign in at /candidate with your code to see your deadline.</p>
                 </section>
               </div>
             </div>

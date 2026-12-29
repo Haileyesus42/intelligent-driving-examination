@@ -1,33 +1,43 @@
 import { useState } from 'react';
 import { api } from '../api';
-import { Async } from '../components/Common';
+import { Load } from '../components/Load';
+import { DataTable, type Column } from '../design/DataTable';
+import { Button, Panel, StatusBadge } from '../design/primitives';
+import { t } from '../design/strings';
 import { dateTimeOf } from '../format';
 import { useLoad } from '../hooks';
-import type { AuditVerification } from '../types';
+import type { AuditEvent, AuditVerification } from '../types';
+
+const COLUMNS: Column<AuditEvent>[] = [
+  { key: 'seq', label: t('colSeq'), value: (e) => e.seq, numeric: true },
+  { key: 'at', label: t('colTime'), value: (e) => e.at, render: (e) => <span className="mono">{dateTimeOf(e.at)}</span> },
+  { key: 'who', label: t('colWho'), value: (e) => e.actor_role ?? '—' },
+  { key: 'action', label: t('colAction'), value: (e) => e.action },
+  { key: 'entity', label: t('colEntity'), value: (e) => e.entity },
+  { key: 'hash', label: t('colHash'), value: (e) => e.hash, render: (e) => <span className="mono">{e.hash.slice(0, 10)}…</span> },
+];
 
 export function AuditPage() {
   const state = useLoad(() => api.audit(), []);
   const [v, setV] = useState<AuditVerification | null>(null);
   const [busy, setBusy] = useState(false);
-  const verify = async () => { setBusy(true); try { setV(await api.verifyAudit()); } finally { setBusy(false); } };
+  const [error, setError] = useState('');
+  const verify = async () => {
+    setBusy(true); setError(''); setV(null);
+    try { setV(await api.verifyAudit()); }
+    catch (e) { setError(e instanceof Error ? e.message : t('errorTitle')); }
+    finally { setBusy(false); }
+  };
   return (
-    <>
-      <div className="vh"><h1>Audit log</h1><p>Every action is hash-chained. Verify the chain.</p></div>
-      <div className="row" style={{ marginBottom: 12 }}>
-        <button className="pri" onClick={() => void verify()} disabled={busy}>{busy ? 'Checking…' : 'Verify chain'}</button>
-        <button onClick={state.reload}>Refresh</button>
-        {v && <span role="status" className={`st ${v.ok ? 'ok' : 'bad'}`}>{v.ok ? `Chain intact · ${v.count} events` : `Broken at event ${v.brokenAtSeq}: ${v.reason}`}</span>}
+    <div className="stack-v">
+      <div><h1>{t('auditTitle')}</h1><p className="muted">{t('auditNote')}</p></div>
+      <div className="fx-row">
+        <Button variant="primary" onClick={() => void verify()} disabled={busy}>{t(busy ? 'checking' : 'verifyChain')}</Button>
+        <Button onClick={state.reload}>{t('refresh')}</Button>
+        <span role="status">{v && <StatusBadge tone={v.ok ? 'ok' : 'crit'}>{v.ok ? t('chainOk', { n: v.count }) : t('chainBroken', { n: v.brokenAtSeq ?? '?', why: v.reason ?? '' })}</StatusBadge>}</span>
+        {error && <span role="alert" style={{ color: 'var(--fx-crit)' }}>{error}</span>}
       </div>
-      <Async state={state}>
-        {({ events }) => (
-          <div className="card sc"><table className="stack">
-            <thead><tr><th>#</th><th>Time</th><th>Who</th><th>Action</th><th>Entity</th><th>Hash</th></tr></thead>
-            <tbody>{events.map((e) => (
-              <tr key={e.seq}><td data-l="#">{e.seq}</td><td data-l="Time">{dateTimeOf(e.at)}</td><td data-l="Who">{e.actor_role ?? '—'}</td><td data-l="Action">{e.action}</td><td data-l="Entity">{e.entity}</td><td data-l="Hash"><code>{e.hash.slice(0, 10)}…</code></td></tr>
-            ))}</tbody>
-          </table></div>
-        )}
-      </Async>
-    </>
+      <Load state={state}>{({ events }) => <Panel title={t('latestEvents')} flush><DataTable label={t('latestEvents')} rows={events} columns={COLUMNS} rowKey={(e) => String(e.seq)} /></Panel>}</Load>
+    </div>
   );
 }

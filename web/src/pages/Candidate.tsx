@@ -133,7 +133,7 @@ function FaultCard({ f, r, reload }: { f: CandidateFault; r: CandidateReport; re
         <form onSubmit={(e) => void submit(e)} className="form" style={{ marginTop: 10 }}>
           <label htmlFor={`t${f.id}`}>What do you think was wrong?</label>
           <textarea id={`t${f.id}`} value={text} onChange={(e) => setText(e.target.value)} rows={4} maxLength={1000} required style={{ ...field, minHeight: 110 }} />
-          <p className="note">{text.length}/1000. A blind reviewer will check the recording. One fault only; no edits after sending. Do not include your name or phone.</p>
+          <p className="note">{text.length}/1000. A blind reviewer will check the evidence from your test. One fault only; no edits after sending. Do not include your name or phone.</p>
           <p className="err" role="alert">{err}</p>
           <div style={{ display: 'flex', gap: 8 }}>
             <button className="pri" disabled={busy || text.trim().length < 15} style={{ minHeight: 48, flex: 1 }}>{busy ? 'Sending…' : 'Send request'}</button>

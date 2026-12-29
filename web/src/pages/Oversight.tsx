@@ -1,46 +1,50 @@
 import { api } from '../api';
-import { Async } from '../components/Common';
+import { Load } from '../components/Load';
+import { Panel, StatusBadge } from '../design/primitives';
+import { t } from '../design/strings';
 import { useLoad } from '../hooks';
 import type { Oversight } from '../types';
 
 export function OversightPage() {
   const state = useLoad(() => api.oversight(), []);
-  return <Async state={state}>{(o) => <View o={o} />}</Async>;
+  return <Load state={state}>{(o) => <View o={o} />}</Load>;
 }
 
 const pct = (a: number, b: number) => `${((a / b) * 100).toFixed(1)}%`;
 
 function View({ o }: { o: Oversight }) {
   const m = o.matrix;
+  const kpis: [string | number, string][] = [
+    [o.tests, 'Tests compared'], [pct(o.examinerPass, o.tests), 'Examiners passed'], [pct(o.systemPass, o.tests), 'System passed'],
+    [o.examinerPassWithSerious, 'Examiner passes with a serious fault'], [`${o.appeals.total}`, `Appeals (${pct(o.appeals.total, o.tests)})`], [o.overridesWithTwoApprovals, 'Overrides approved by two reviewers'],
+  ];
   return (
-    <>
-      <div className="vh"><h1>Oversight</h1><p>{o.headline}.{o.source === 'mock' && ' Mock shadow-pilot data.'}</p></div>
-      <div className="kpis">
-        <div><b>{o.tests}</b><span>Tests compared</span></div>
-        <div><b>{pct(o.examinerPass, o.tests)}</b><span>Examiners passed</span></div>
-        <div><b>{pct(o.systemPass, o.tests)}</b><span>System passed</span></div>
-        <div className="hot"><b>{o.examinerPassWithSerious}</b><span>Examiner passes with a serious fault</span></div>
-        <div><b>{o.appeals.total}</b><span>Appeals ({pct(o.appeals.total, o.tests)})</span></div>
-        <div><b>{o.overridesWithTwoApprovals}</b><span>Overrides approved by two reviewers</span></div>
+    <div className="stack-v">
+      <div><h1>{t('oversightTitle')}</h1><p className="muted">{o.headline}.</p></div>
+      {o.source === 'mock' && <div role="note"><StatusBadge tone="provisional">{t('illustrative')}</StatusBadge> <span className="muted">{t('illustrativeWhy')}</span></div>}
+      <dl className="tiles">{kpis.map(([v, label]) => <div className="tile-n" key={label}><dt>{label}</dt><dd>{v}</dd></div>)}</dl>
+      <div className="cards">
+        <Panel title="Examiner vs system">
+          <div className="matrix" role="group" aria-label="Examiner versus system results">
+            <span /><span className="muted">System pass</span><span className="muted">System fail</span>
+            <span className="muted">Examiner pass</span><div><b>{m.bothPass}</b>agree</div><div className="differ"><b>{m.examinerOnlyPass}</b>disagree</div>
+            <span className="muted">Examiner fail</span><div className="differ"><b>{m.systemOnlyPass}</b>disagree</div><div><b>{m.bothFail}</b>agree</div>
+          </div>
+        </Panel>
+        <Panel title="Most common faults">
+          {o.commonFaults.map(([n, c]) => <div className="hbar" key={n}><span>{n}</span><span className="track"><span style={{ width: `${(c / (o.commonFaults[0]?.[1] ?? 1)) * 100}%` }} /></span><span className="mono">{c}%</span></div>)}
+        </Panel>
+        <Panel title="Weekly pass rate" className="wide"><Trend a={o.weekly.examiner} b={o.weekly.system} /></Panel>
+        <Panel title="Pass rate by centre" flush>
+          <table className="plain"><thead><tr><th>Centre</th><th className="fx-num">Examiner</th><th className="fx-num">System</th></tr></thead>
+            <tbody>{o.centres.map(([n, e, s]) => <tr key={n}><td>{n}</td><td className="fx-num">{e}%</td><td className="fx-num">{s}%</td></tr>)}</tbody></table>
+        </Panel>
+        <Panel title="Reviewer override rate" flush>
+          <table className="plain"><thead><tr><th>Reviewer</th><th className="fx-num">Overrides</th><th><span className="sr">Note</span></th></tr></thead>
+            <tbody>{o.reviewers.map(([n, r]) => <tr key={n}><td>{n}</td><td className="fx-num">{r}%</td><td>{r > 3 * o.networkOverrideAvg && <StatusBadge tone="warn">Far above average ({o.networkOverrideAvg}%)</StatusBadge>}</td></tr>)}</tbody></table>
+        </Panel>
       </div>
-      <div className="two">
-        <div className="card"><h2>Examiner vs system</h2>
-          <div className="mx" role="table" aria-label="Examiner versus system results">
-            <div className="h" /><div className="h">System pass</div><div className="h">System fail</div>
-            <div className="h">Examiner pass</div><div><b>{m.bothPass}</b>agree</div><div className="hot"><b>{m.examinerOnlyPass}</b>disagree</div>
-            <div className="h">Examiner fail</div><div><b>{m.systemOnlyPass}</b>disagree</div><div><b>{m.bothFail}</b>agree</div>
-          </div></div>
-        <div className="card"><h2>Most common faults</h2>
-          <div className="bars">{o.commonFaults.map(([n, c]) => <div className="bar" key={n}><span>{n}</span><span className="tr"><span className="fi" style={{ width: `${(c / (o.commonFaults[0]?.[1] ?? 1)) * 100}%` }} /></span><em>{c}%</em></div>)}</div></div>
-        <div className="card wide"><h2>Weekly pass rate</h2><Trend a={o.weekly.examiner} b={o.weekly.system} /></div>
-        <div className="card"><h2>Pass rate by centre</h2>
-          <div className="sc"><table><thead><tr><th>Centre</th><th className="r">Examiner</th><th className="r">System</th></tr></thead>
-            <tbody>{o.centres.map(([n, e, s]) => <tr key={n}><td>{n}</td><td className="r">{e}%</td><td className="r">{s}%</td></tr>)}</tbody></table></div></div>
-        <div className="card"><h2>Reviewer override rate</h2>
-          <div className="sc"><table><thead><tr><th>Reviewer</th><th className="r">Overrides</th><th /></tr></thead>
-            <tbody>{o.reviewers.map(([n, r]) => <tr key={n}><td>{n}</td><td className="r">{r}%</td><td>{r > 3 * o.networkOverrideAvg && <span className="flag">Far above average ({o.networkOverrideAvg}%)</span>}</td></tr>)}</tbody></table></div></div>
-      </div>
-    </>
+    </div>
   );
 }
 
@@ -51,15 +55,15 @@ function Trend({ a, b }: { a: number[]; b: number[] }) {
   const line = (s: number[]) => s.map((v, i) => `${x(i)},${y(v)}`).join(' ');
   return (
     <>
-      <div className="sc"><svg id="trend" style={{ minWidth: 560 }} viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Weekly pass rate for examiners and the system">
-        {[0, 25, 50, 75, 100].map((v) => <g key={v}><line x1={L} x2={W - R} y1={y(v)} y2={y(v)} stroke="var(--rule)" /><text x={L - 8} y={y(v) + 4} textAnchor="end" fontSize="12" fill="var(--mut)">{v}%</text></g>)}
-        {a.map((_, i) => <text key={i} x={x(i)} y={H - 8} textAnchor="middle" fontSize="12" fill="var(--mut)">W{i + 1}</text>)}
-        <polyline points={line(a)} fill="none" stroke="var(--coral)" strokeWidth="2.5" strokeLinejoin="round" />
-        <polyline points={line(b)} fill="none" stroke="var(--teal)" strokeWidth="2.5" strokeLinejoin="round" />
-        <text x={W - R + 8} y={y(a[a.length - 1]!) + 4} fontSize="13" fill="var(--coral)" fontWeight="600">Examiners {a[a.length - 1]}%</text>
-        <text x={W - R + 8} y={y(b[b.length - 1]!) + 4} fontSize="13" fill="var(--teal)" fontWeight="600">System {b[b.length - 1]}%</text>
+      <div className="scroll" tabIndex={0} role="region" aria-label="Weekly pass rate chart"><svg id="trend" style={{ minWidth: 560 }} viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Weekly pass rate for examiners and the system">
+        {[0, 25, 50, 75, 100].map((v) => <g key={v}><line x1={L} x2={W - R} y1={y(v)} y2={y(v)} stroke="var(--fx-line)" /><text x={L - 8} y={y(v) + 4} textAnchor="end" fontSize="12" fill="var(--fx-muted)">{v}%</text></g>)}
+        {a.map((_, i) => <text key={i} x={x(i)} y={H - 8} textAnchor="middle" fontSize="12" fill="var(--fx-muted)">W{i + 1}</text>)}
+        <polyline points={line(a)} fill="none" stroke="var(--fx-muted)" strokeDasharray="6 4" strokeWidth="2.5" strokeLinejoin="round" />
+        <polyline points={line(b)} fill="none" stroke="var(--fx-accent)" strokeWidth="2.5" strokeLinejoin="round" />
+        <text x={W - R + 8} y={y(a[a.length - 1]!) + 4} fontSize="13" fill="var(--fx-muted)" fontWeight="600">Examiners {a[a.length - 1]}%</text>
+        <text x={W - R + 8} y={y(b[b.length - 1]!) + 4} fontSize="13" fill="var(--fx-accent)" fontWeight="600">System {b[b.length - 1]}%</text>
       </svg></div>
-      <div className="leg"><span><i style={{ background: 'var(--coral)' }} />Examiners</span><span><i style={{ background: 'var(--teal)' }} />System</span></div>
+      <p className="muted">Examiners: dashed line. System: solid line.</p>
     </>
   );
 }

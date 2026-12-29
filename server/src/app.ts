@@ -4,17 +4,19 @@ import helmet from '@fastify/helmet';
 import jwt from '@fastify/jwt';
 import rateLimit from '@fastify/rate-limit';
 import fastifyStatic from '@fastify/static';
-import { DomainError, type Role } from '@fetena/shared';
+import { DomainError, ROLES, type Role } from '@fetena/shared';
 import Fastify, { type FastifyInstance } from 'fastify';
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ZodError } from 'zod';
 import type { Config } from './config.js';
+import { isLiveToken } from './access.js';
 import { loadSigningKey } from './rulepack.js';
 import type { DB } from './db.js';
 import { adminRoutes } from './routes/admin.js';
 import { appealRoutes } from './routes/appeals.js';
+import { assessmentRoutes } from './routes/assessments.js';
 import { authRoutes } from './routes/auth.js';
 import { candidateRoutes } from './routes/candidate.js';
 import { deviceRoutes } from './routes/devices.js';
@@ -31,6 +33,10 @@ export async function buildApp(cfg: Config, db: DB): Promise<FastifyInstance> {
     bodyLimit: 64 * 1024,
   });
 
+  // Lets a test walk every route and check who can reach it.
+  const routes: { method: string; url: string }[] = [];
+  app.addHook('onRoute', (r) => { for (const method of [r.method].flat()) routes.push({ method, url: r.url }); });
+  app.decorate('routeList', routes);
   app.decorate('db', db);
   app.decorate('cfg', cfg);
   app.decorate('rulePack', loadSigningKey(cfg.RULEPACK_KEY_FILE));
@@ -55,7 +61,7 @@ export async function buildApp(cfg: Config, db: DB): Promise<FastifyInstance> {
   app.decorate('authenticate', async (req, reply) => {
     try {
       await req.jwtVerify();
-      if (!['manager', 'reviewer', 'second_reviewer', 'auditor'].includes(req.user.role)) throw new Error('not a staff token');
+      if (!(ROLES as readonly string[]).includes(req.user.role) || !isLiveToken(db, req.user.jti)) throw new Error('not a live staff token');
     } catch {
       return reply.code(401).send({ error: { code: 'unauthenticated', message: 'Sign in to continue' } });
     }
@@ -107,6 +113,7 @@ export async function buildApp(cfg: Config, db: DB): Promise<FastifyInstance> {
   await app.register(authRoutes);
   await app.register(sessionRoutes);
   await app.register(appealRoutes);
+  await app.register(assessmentRoutes);
   await app.register(adminRoutes);
   await app.register(deviceRoutes);
   await app.register(candidateRoutes);

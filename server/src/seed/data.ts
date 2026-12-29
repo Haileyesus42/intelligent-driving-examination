@@ -23,6 +23,8 @@ export const USERS = [
   { id: 'u-f02', username: 'f02', name: 'Second reviewer F-02', role: 'second_reviewer' },
   { id: 'u-f03', username: 'f03', name: 'Second reviewer F-03', role: 'second_reviewer' },
   { id: 'u-a01', username: 'auditor', name: 'Auditor A-01', role: 'auditor' },
+  { id: 'u-s01', username: 'assessor1', name: 'Assessor S-01', role: 'assessor' },
+  { id: 'u-s02', username: 'assessor2', name: 'Assessor S-02', role: 'assessor' },
 ] as const;
 
 type Template = Omit<Fault, 'id' | 'status'>;
@@ -43,7 +45,7 @@ export const T: Record<string, Template> = {
 export const REANALYSIS_NOTE =
   'Re-analysis found a right-mirror check at 5:00.6 on the cabin camera. The phone camera missed it because low sun washed out the face view.';
 
-interface SessionSeed {
+export interface SessionSeed {
   id: string;
   at: [number, number]; // local hour, minute
   name: string;
@@ -67,10 +69,6 @@ export const SESSIONS: SessionSeed[] = [
   { id: 'S-0414', at: [7, 49], name: 'Abel S.', ref: 'Fayda ••••7391', category: 'Private car', kit: 'K-04', state: 'pass', faults: ['SCURVE', 'MIRROR', 'ROLLBACK', 'SPEED', 'KERB'] },
 ];
 
-export const PHASES: [number, number, string][] = [[0,20,'Moving off'],[20,56,'Slope start'],[56,78,'Straight'],[86,116,'Reverse'],[146,190,'Bay parking'],[214,264,'S-curve'],[279,304,'Parallel'],[304,330,'Signal'],[330,345,'Finish']];
-export const GAZE: [number, string][] = [[4,'R'],[5,'C'],[6,'SR'],[18,'C'],[28,'C'],[44,'R'],[52,'C'],[76,'C'],[88,'SR'],[89,'C'],[92,'R'],[112,'C'],[118,'R'],[132,'L'],[148,'C'],[151,'SR'],[152,'L'],[158,'L'],[162,'R'],[170,'C'],[182,'R'],[188,'SL'],[214,'C'],[230,'L'],[250,'R'],[268,'C'],[280,'R'],[284,'SR'],[287,'L'],[290,'C'],[305,'C'],[318,'L'],[323,'R'],[324,'SL'],[335,'C']];
-export const IDENTITY: [number, number][] = [[1,0.97],[60,0.96],[120,0.98],[180,0.95],[240,0.97],[300,0.96],[340,0.97]];
-export const POSITIVES: [number, string][] = [[1,'Seatbelt fastened before the engine started'],[6,'Full mirror and shoulder check before moving off'],[112,'Straight reverse kept within the corridor (largest drift 31 cm)'],[186,'Bay parking finished inside the bay, 2° from straight'],[309,'Stopped fully at the red light, 1.1 m before the stop line'],[322,'Waited for green and checked both sides before turning']];
 
 export const APPEAL = {
   id: 'A-0093',
@@ -117,3 +115,5 @@ export const OVERSIGHT = {
 
 /** Rule catalogue: points, severity, domain and advice belong to the server's rules, never to the device. */
 export const CATALOGUE: Record<string, Template> = Object.fromEntries(Object.values(T).map((t) => [t.ruleId, t]));
+
+export const RULE_ITEMS = Object.values(T).map(({ ruleId, title, domain, severity, points, limit }) => ({ ruleId, title, domain, severity, points, limit }));

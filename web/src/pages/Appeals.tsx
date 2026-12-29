@@ -1,130 +1,164 @@
-import { REASON_CODES, REASON_LABELS, type AppealAction, type ReasonCode } from '@fetena/shared';
-import { useState, type FormEvent } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { MIN_ARGUMENT_LENGTH, REASON_CODES, REASON_LABELS, scoreSession, type AppealAction, type ReasonCode } from '@fetena/shared';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { Link, useParams } from 'react-router-dom';
 import { api } from '../api';
-import { Async, Empty } from '../components/Common';
-import { STAGE_LABEL, mmss, timeOf } from '../format';
+import { CaseNav, SessionCase } from '../components/Case';
+import { Load } from '../components/Load';
+import { Button, Panel, StatusBadge } from '../design/primitives';
+import { t } from '../design/strings';
+import { dateTimeOf, STAGE_LABEL } from '../format';
 import { useLoad } from '../hooks';
-import type { AppealDetail } from '../types';
-
-export function AppealsPage() {
-  const state = useLoad(() => api.appeals(), []);
-  const nav = useNavigate();
-  return (
-    <>
-      <div className="vh"><h1>Appeals</h1><p>Automatic re-analysis, then blind review.</p></div>
-      <Async state={state}>
-        {({ appeals }) => appeals.length === 0 ? <Empty title="No appeals">Nothing needs your attention.</Empty> : (
-          <div className="card sc">
-            <table className="stack">
-              <thead><tr><th>Appeal</th><th>Session</th><th>Fault</th><th>Status</th></tr></thead>
-              <tbody>{appeals.map((a) => (
-                <tr key={a.id} className="open" onClick={() => nav(`/appeals/${a.id}`)}>
-                  <td data-l="Appeal"><Link to={`/appeals/${a.id}`} onClick={(e) => e.stopPropagation()}><b>{a.id}</b></Link></td>
-                  <td data-l="Session">{a.session.id} {a.session.candidateName && <span className="note">· {a.session.candidateName}</span>}</td>
-                  <td data-l="Fault">#{a.faultId}</td>
-                  <td data-l="Status"><span className="st warn">{STAGE_LABEL[a.stage]}</span></td>
-                </tr>))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </Async>
-    </>
-  );
-}
+import type { AppealDetail, SessionDetail, Track } from '../types';
 
 export function AppealPage() {
   const { id = '' } = useParams();
-  const state = useLoad(() => api.appeal(id), [id]);
-  return <Async state={state}>{(d) => <AppealView d={d} reload={state.reload} />}</Async>;
+  // Keyed, so one appeal's evidence is never on screen under another's number.
+  return <Appeal key={id} id={id} />;
 }
 
-function AppealView({ d, reload }: { d: AppealDetail; reload: () => void }) {
+function Appeal({ id }: { id: string }) {
+  const state = useLoad(async () => {
+    const a = await api.appeal(id);
+    const d = await api.session(a.appeal.sessionId);
+    return { a, d, track: d.trackId ? await api.track(d.trackId) : null };
+  }, [id]);
+  return <Load state={state}>{(x) => <AppealCase {...x} reload={state.reload} />}</Load>;
+}
+
+function AppealCase({ a, d, track, reload }: { a: AppealDetail; d: SessionDetail; track: Track | null; reload: () => void }) {
+  const { appeal, fault } = a;
+  const head = (
+    <div className="fx-row">
+      <h1>{t('appealTitle', { id: appeal.id })}</h1>
+      <Link to={`/sessions/${appeal.sessionId}`}>{t('sessionLink', { id: appeal.sessionId })}</Link>
+      <span className="muted">{t('faultRef', { n: fault.id })}: {fault.title}</span>
+      <StatusBadge tone={a.allowedActions.length > 0 ? 'warn' : 'neutral'}>{STAGE_LABEL[appeal.stage]}</StatusBadge>
+      {d.session.candidateName === null && <StatusBadge tone="info">{t('blindReview')}</StatusBadge>}
+      <span style={{ marginLeft: 'auto' }}><CaseNav /></span>
+    </div>
+  );
+  const decision = <Decision a={a} d={d} reload={reload} />;
+  if (!d.telemetry || !d.observations || !track || !d.result) return <div className="stack-v">{head}{decision}</div>;
+  return <SessionCase d={d} track={track} head={head} decision={decision} initialFault={fault.id} zoomed />;
+}
+
+/** What the action does, said before it is done. */
+function effectOf(action: AppealAction, a: AppealDetail, d: SessionDetail): string {
+  const from = d.result?.total;
+  const without = d.result ? scoreSession(d.rules, d.faults.map((f) => (f.id === a.fault.id ? { ...f, status: 'overturned_override' as const } : f))).total : undefined;
+  const v = { n: a.fault.id, from: from ?? '—', to: without ?? '—' };
+  switch (action.type) {
+    case 'uphold': return t('effectUphold', v);
+    case 'propose': return t('effectPropose', v);
+    case 'withdraw': return t('effectWithdraw', v);
+    case 'escalate': return t('effectEscalate', v);
+    case 'second_decide': return t(action.decision === 'approve' ? 'effectApprove' : 'effectReject', v);
+  }
+}
+
+function Decision({ a, d, reload }: { a: AppealDetail; d: SessionDetail; reload: () => void }) {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [pending, setPending] = useState<AppealAction | null>(null);
   const [reason, setReason] = useState<ReasonCode>('measurement');
   const [cite, setCite] = useState('');
   const [text, setText] = useState('');
-  const can = (a: string) => (d.allowedActions as string[]).includes(a);
-  const { appeal, fault } = d;
+  const confirm = useRef<HTMLDivElement>(null);
+  const can = (x: string) => (a.allowedActions as string[]).includes(x);
+  const { appeal, fault } = a;
+
+  useEffect(() => { if (pending) confirm.current?.focus(); }, [pending]);
 
   const send = async (action: AppealAction) => {
     setBusy(true); setError('');
-    try { await api.appealAction(appeal.id, action); setText(''); reload(); }
-    catch (e) { setError(e instanceof Error ? e.message : 'Action failed'); }
+    try { await api.appealAction(appeal.id, action); setText(''); setCite(''); setPending(null); reload(); }
+    catch (e) { setError(e instanceof Error ? e.message : t('errorTitle')); setPending(null); }
     finally { setBusy(false); }
   };
-  const propose = (e: FormEvent) => { e.preventDefault(); void send({ type: 'propose', reasonCode: reason, cite, text }); };
-  const done = ['upheld', 'rejected', 'approved'].includes(appeal.stage);
+  const propose = (e: FormEvent) => {
+    e.preventDefault();
+    if (text.trim().length < MIN_ARGUMENT_LENGTH) { setError(t('argumentShort', { n: MIN_ARGUMENT_LENGTH })); return; }
+    setError('');
+    setPending({ type: 'propose', reasonCode: reason, cite, text });
+  };
+  const confirmBox = pending && (
+    <div ref={confirm} tabIndex={-1} className="confirm stack-v" role="group" aria-label={t('confirmTitle')}>
+      <b>{t('confirmTitle')}</b>
+      <span>{effectOf(pending, a, d)}</span>
+      <div className="fx-row">
+        <Button variant="primary" disabled={busy} onClick={() => void send(pending)}>{t('confirm')}</Button>
+        <Button disabled={busy} onClick={() => setPending(null)}>{t('cancel')}</Button>
+      </div>
+    </div>
+  );
+  const secondStage = appeal.stage === 'escalated' || appeal.stage === 'approved' || appeal.stage === 'rejected';
 
   return (
     <>
-      <div className="vh">
-        <h1>Appeal {appeal.id}</h1>
-        <p><Link to={`/sessions/${appeal.sessionId}`}>Session {appeal.sessionId}</Link> · fault {fault.id}: {fault.title} · <span className="st warn">{STAGE_LABEL[appeal.stage]}</span></p>
-      </div>
-      <div className="steps">
-        <div className="step"><span className="no">1</span><div className="card">
-          <h2>Candidate's statement</h2>
-          {d.candidateStatements.map((s) => <p className="quote" key={s.faultId}>Fault {s.faultId}: “{s.text}”</p>)}
-        </div></div>
-        <div className="step"><span className="no">2</span><div className="card">
-          <h2>Automatic re-analysis</h2>
-          {d.reanalysis.map((r) => <p key={r.faultId} style={{ marginTop: 8 }}><span className={`chip ${r.outcome === 'overturned' ? 't' : 'a'}`}>Fault {r.faultId}: {r.outcome === 'overturned' ? 'overturned' : 'upheld'}</span><br />{r.text}</p>)}
-        </div></div>
-        <div className="step"><span className="no">3</span><div className="card">
-          <h2>Evidence for fault {fault.id}</h2>
-          <p className="note">{fault.measurement} · {fault.limit} · {mmss(fault.timeSec)}</p>
-          <div className="sc"><table><thead><tr><th>Source</th><th className="r">Value</th><th>Quality</th><th>Used</th></tr></thead>
-            <tbody>{fault.measurements.map((m) => <tr key={m.source}><td>{m.source}</td><td className="r">{m.valueCm !== undefined ? `${m.valueCm} cm` : '—'}</td><td>{m.quality}</td><td>{m.used ? 'Yes' : 'No'}</td></tr>)}</tbody></table></div>
-          {fault.toleranceCm !== undefined && <p className="note" style={{ marginTop: 6 }}>Rule tolerance: {fault.toleranceCm} cm.</p>}
-        </div></div>
+      <Panel title={t('statement')}>
+        {a.candidateStatements.length === 0 ? <span className="muted">{t('noStatement')}</span>
+          : a.candidateStatements.map((s) => <p className="quote" key={s.faultId}>{t('faultRef', { n: s.faultId })}: “{s.text}”</p>)}
+      </Panel>
 
-        <div className="step"><span className={`no ${appeal.stage === 'review' && !can('uphold') ? 'wait' : ''}`}>4</span><div className="card">
-          <h2>Reviewer {d.reviewerName && <span className="note">· {d.reviewerName}</span>}</h2>
+      <Panel title={t('reviewerPanel')} actions={a.reviewerName && <span className="muted">{a.reviewerName}</span>}>
+        <div className="stack-v">
+          {fault.toleranceCm !== undefined && <span className="muted">{t('tolerance', { n: fault.toleranceCm })}</span>}
           {appeal.override && (
             <>
-              <div className="msg me"><small>{d.reviewerName} proposes an override · {REASON_LABELS[appeal.override.reasonCode]}</small>{appeal.override.text}<br /><span className="note">Evidence cited: {appeal.override.cite}</span></div>
-              <div className="msg ai"><small>AI challenger (cannot decide, only objects)</small>{appeal.override.objection}</div>
+              <div className="msg me"><small>{t('proposes', { who: a.reviewerName ?? '', reason: REASON_LABELS[appeal.override.reasonCode] })}</small>{appeal.override.text}<br /><span className="muted">{t('cited', { what: appeal.override.cite })}</span></div>
+              <div className="msg ai"><small>{t('challenge')}</small>{appeal.override.objection}</div>
             </>
           )}
-          {can('uphold') && (
-            <form className="form" onSubmit={propose}>
-              <p className="note">Uphold, or propose an override with reason and evidence. A second reviewer must approve.</p>
-              <div><label htmlFor="rc">Reason</label><select id="rc" value={reason} onChange={(e) => setReason(e.target.value as ReasonCode)}>{REASON_CODES.map((c) => <option key={c} value={c}>{REASON_LABELS[c]}</option>)}</select></div>
-              <div><label htmlFor="ct">Evidence you are citing</label><input id="ct" value={cite} onChange={(e) => setCite(e.target.value)} required maxLength={120} placeholder="e.g. Right camera, 4:11" style={{ width: '100%', minHeight: 44, fontSize: 16, padding: '10px 12px', border: '1px solid var(--rule)', borderRadius: 10, background: 'var(--surf)', color: 'inherit' }} /></div>
-              <div><label htmlFor="tx">Your argument (at least 15 characters)</label><textarea id="tx" rows={3} value={text} onChange={(e) => setText(e.target.value)} required maxLength={2000} /></div>
-              <div className="row"><button className="pri" disabled={busy}>Propose override</button><button type="button" className="warn" disabled={busy} onClick={() => void send({ type: 'uphold' })}>Uphold fault</button></div>
+          {can('uphold') && !pending && (
+            <form className="stack-v" onSubmit={propose}>
+              <span className="muted">{t('reviewHelp')}</span>
+              <label className="stack-v">{t('reason')}<select className="fx-input" value={reason} onChange={(e) => setReason(e.target.value as ReasonCode)}>{REASON_CODES.map((c) => <option key={c} value={c}>{REASON_LABELS[c]}</option>)}</select></label>
+              <label className="stack-v">{t('citeLabel')}<input id="ct" className="fx-input" value={cite} onChange={(e) => setCite(e.target.value)} required maxLength={120} placeholder={t('citeHint')} /></label>
+              <label className="stack-v">{t('argument', { n: MIN_ARGUMENT_LENGTH })}<textarea id="tx" rows={4} value={text} onChange={(e) => setText(e.target.value)} required maxLength={2000} /></label>
+              <div className="fx-row"><button type="submit" className="fx-btn" data-variant="primary" disabled={busy}>{t('propose')}</button><Button disabled={busy} onClick={() => setPending({ type: 'uphold' })}>{t('uphold')}</Button></div>
             </form>
           )}
-          {can('withdraw') && (
-            <div className="row">
-              <button disabled={busy} onClick={() => void send({ type: 'escalate' })}>Escalate to second reviewer</button>
-              <button className="warn" disabled={busy} onClick={() => void send({ type: 'withdraw' })}>Withdraw override</button>
+          {can('withdraw') && !pending && (
+            <div className="fx-row">
+              <Button variant="primary" disabled={busy} onClick={() => setPending({ type: 'escalate' })}>{t('escalate')}</Button>
+              <Button disabled={busy} onClick={() => setPending({ type: 'withdraw' })}>{t('withdrawOverride')}</Button>
             </div>
           )}
-          {appeal.stage === 'review' && !can('uphold') && <p className="note">Waiting for the assigned reviewer.</p>}
-          <p className="err" role="alert">{error}</p>
-        </div></div>
+          {!secondStage && confirmBox}
+          {appeal.stage === 'review' && !can('uphold') && <span className="muted">{t('waitingReviewer')}</span>}
+          {appeal.stage === 'upheld' && <span className="muted">{t('upheld')}</span>}
+          {error && <span role="alert" style={{ color: 'var(--fx-crit)' }}>{error}</span>}
+        </div>
+      </Panel>
 
-        {(appeal.stage === 'escalated' || appeal.stage === 'approved' || appeal.stage === 'rejected') && (
-          <div className="step"><span className={`no ${appeal.stage === 'escalated' && !can('approve') ? 'wait' : ''}`}>5</span><div className="card">
-            <h2>Second reviewer {d.secondReviewerName && <span className="note">· {d.secondReviewerName}</span>}</h2>
+      {secondStage && (
+        <Panel title={t('secondPanel')} actions={a.secondReviewerName && <span className="muted">{a.secondReviewerName}</span>}>
+          <div className="stack-v">
             {can('approve') ? (
               <>
-                <p className="note">Blind review. Approve only if the evidence supports the override.</p>
-                <div className="row"><button className="pri" disabled={busy} onClick={() => void send({ type: 'second_decide', decision: 'approve' })}>Approve override</button>
-                  <button className="warn" disabled={busy} onClick={() => void send({ type: 'second_decide', decision: 'reject' })}>Reject override</button></div>
+                <span className="muted">{t('secondHelp')}</span>
+                {!pending && (
+                  <div className="fx-row">
+                    <Button variant="primary" disabled={busy} onClick={() => setPending({ type: 'second_decide', decision: 'approve' })}>{t('approve')}</Button>
+                    <Button disabled={busy} onClick={() => setPending({ type: 'second_decide', decision: 'reject' })}>{t('reject')}</Button>
+                  </div>
+                )}
+                {confirmBox}
               </>
-            ) : <p className="note">{appeal.stage === 'escalated' ? 'Waiting for the second reviewer; override not in effect.' : appeal.stage === 'approved' ? 'Approved. The fault was removed and the score recalculated.' : 'Rejected. The fault stands.'}</p>}
-          </div></div>
-        )}
-        {done && appeal.stage === 'upheld' && <p className="note">Fault upheld.</p>}
+            ) : <span className="muted">{t(appeal.stage === 'escalated' ? 'waitingSecond' : appeal.stage === 'approved' ? 'approved' : 'rejected')}</span>}
+          </div>
+        </Panel>
+      )}
 
-        <div className="card"><h2>History</h2>
-          <ul className="log">{d.events.map((e, i) => <li key={i}><time>{timeOf(e.at)}</time>{e.text}</li>)}</ul></div>
-      </div>
+      {a.reanalysis.length > 0 && (
+        <Panel title={t('reanalysis')}>
+          {a.reanalysis.map((r) => <p key={r.faultId}><StatusBadge tone="neutral">{t('faultRef', { n: r.faultId })}: {t(r.outcome === 'overturned' ? 'overturned' : 'upheldWord')}</StatusBadge><br />{r.text}</p>)}
+        </Panel>
+      )}
+
+      <Panel title={t('history')}>
+        <ul className="history">{a.events.map((e, i) => <li key={i}><time className="muted" dateTime={e.at}>{dateTimeOf(e.at)}</time><span>{e.text}</span></li>)}</ul>
+      </Panel>
     </>
   );
 }

@@ -19,6 +19,12 @@ Be honest with partners and regulators about this list.
 | Users | 5 demo accounts, one shared password | Real accounts, SSO or MFA, password reset, user admin UI |
 | Candidate access | Staff view only | Candidate portal with identity checks, appeal submission |
 
+## Independent assessment
+Built and tested, but a **dry run**: with no video, assessors judge from telemetry and the yard map only, so they cannot see mirror checks or signals and their agreement with the system proves nothing yet. No adjudication, no rule for which result is official, no conflict-of-interest check, and no user administration (assessor accounts exist only in freshly seeded demo data).
+
+## Sample data
+Drives are **simulated** by `server/src/seed/drive.ts` over a mock yard: plausible, not recorded. Camera-derived items (gaze, identity, camera readings, confidence) are invented, oversight figures are a fixed mock that is not computed from the sessions, and the live page is scripted. None of it is evidence of accuracy.
+
 ## Edge software (docs/EDGE.md): what is and is not real
 - **Real and tested**: NMEA and OBD parsing, projection to the yard map, motion-based direction, 7 geometry/telemetry detectors, durable upload queue with retry, device key handling
 - **Never run on real hardware.** No RTK receiver, car, camera or board was available. The simulator feeds correctly formatted text through the real parsers, which proves the logic, not the wiring, timing, noise or vibration of a real car
@@ -33,13 +39,14 @@ Be honest with partners and regulators about this list.
 - **Ingest**: detections come from the device and the server does not re-run AI on the video; no resumable upload; segments on local disk; no content-type or malware checks on segments; key rotation is revoke-and-reregister; the device private key is only as safe as the kit's hardware (use a secure element or TPM)
 - **Database**: SQLite is single-writer. Move to Postgres for multi-centre use; add backups and restore drills
 - **Audit anchoring**: publish the chain head hash to an external store so a full rewrite is detectable
-- **Reviewer assignment**: random pick of the lowest-id second reviewer today; needs true random, workload and conflict-of-interest rules
+- **Reviewer assignment**: the second reviewer is drawn at random; the first is the reviewer with the fewest open appeals. Still needs workload balance for second reviewers and conflict-of-interest rules
 - **Authorisation**: no per-centre scoping yet; add tenant isolation before more than one centre
 - **Candidate data**: retention, deletion, consent records, data-subject access. Check Ethiopian data-protection requirements with counsel
 - **Observability**: metrics, tracing, alerting; log shipping
 - **Docker image and CI**: written but **not run**. The build environment had no Docker daemon, and the CI workflow has not executed on a real runner
 - **Load and security testing**: none done. Commission a penetration test before go-live
-- **Accessibility**: built with labels, focus states and 44 px targets, but not audited with a screen reader
+- **Accessibility**: automated axe checks (WCAG 2.2 AA tags) pass on the signed-in pages at desktop, tablet and phone widths; not audited with a screen reader. Controls are 28 px with a mouse and 44 px with touch
+- **Frontend redesign**: in progress, see FRONTEND.md. The Live page is still entirely scripted in the browser and does not call the server
 - **Languages**: English only. Amharic and Afaan Oromo are needed
 - **Legal and regulatory**: the scoring rules (ET-PRACTICAL-B) are a **demo rule set**, not the official test. Needs agreement with the licensing authority
 - **Model licences**: check each AI model and dataset licence before commercial use

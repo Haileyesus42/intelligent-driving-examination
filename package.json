@@ -18,7 +18,7 @@
     "start": "node server/dist/index.js",
     "seed": "npm run seed -w server",
     "typecheck": "npm run typecheck -w shared && npm run typecheck -w server && npm run typecheck -w web && npm run typecheck -w edge",
-    "test": "npm run test -w shared && npm run test -w server && npm run test -w edge",
+    "test": "npm run test -w shared && npm run test -w server && npm run test -w web && npm run test -w edge",
     "e2e": "node e2e/smoke.mjs",
     "sim-device": "npm run sim-device -w server --",
     "edge": "npm run cli -w edge --",

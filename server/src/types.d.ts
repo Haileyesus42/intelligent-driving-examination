@@ -6,8 +6,8 @@ import type { DB } from './db.js';
 
 declare module '@fastify/jwt' {
   interface FastifyJWT {
-    payload: { sub: string; role: Role; name: string };
-    user: { sub: string; role: Role; name: string };
+    payload: { sub: string; role: Role; name: string; jti: string };
+    user: { sub: string; role: Role; name: string; jti: string; exp: number };
   }
 }
 
@@ -16,6 +16,7 @@ declare module 'fastify' {
     db: DB;
     cfg: Config;
     rulePack: { key: import('node:crypto').KeyObject; publicKeyPem: string };
+    routeList: { method: string; url: string }[];
     authenticate: (req: FastifyRequest, reply: FastifyReply) => Promise<void>;
     requireRole: (...roles: Role[]) => (req: FastifyRequest, reply: FastifyReply) => Promise<void>;
   }

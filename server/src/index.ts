@@ -7,7 +7,7 @@ const cfg = loadConfig();
 const db = openDb(cfg.DATABASE_PATH);
 
 if (cfg.SEED_ON_START && !isSeeded(db)) {
-  seedDatabase(db);
+  seedDatabase(db, { history: cfg.DEMO_HISTORY });
   console.log('Empty database: loaded mock data.');
 }
 

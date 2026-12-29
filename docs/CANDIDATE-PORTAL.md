@@ -13,7 +13,7 @@ Reviewer names, AI confidence, kit or device ids, other candidates, internal not
 
 ## Appeals
 - One appeal per test, about **one** fault, 15–1000 characters. The staff appeal screens assume one appeal per session; multi-fault appeals need that model extended.
-- Window: `APPEAL_WINDOW_DAYS` (default 14) from release. **The real period must come from the licensing authority's rules.**
+- Window: `APPEAL_WINDOW_DAYS` (default 14) from the **first** release; issuing a new code keeps the deadline. **The real period must come from the licensing authority's rules.**
 - Only a fault still counted can be appealed. Invalid tests cannot be appealed (they get a re-test path instead).
 - Goes to the reviewer with the fewest open appeals, then follows the normal flow (AI challenge, second blind approver).
 - Reviewers who are blind to identity see the candidate's words with their name masked (`[name]`). This is best effort: it cannot catch a nickname, a phone number or a description. The form tells candidates not to include them.
