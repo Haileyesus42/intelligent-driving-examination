@@ -69,7 +69,7 @@ function Preview() {
       <div className="lp-preview-foot">
         <span>Fault 4</span>
         <b>RTK + right camera agree within 2 cm</b>
-        <span>Clip • 4:11</span>
+        <span>Sample result</span>
       </div>
     </div>
   );
@@ -103,11 +103,11 @@ export function HomePage() {
       <section className="lp-hero">
         <div className="lp-hero-inner">
           <div className="lp-hero-copy">
-            <span className="lp-eyebrow"><span className="lp-pulse" /> National driver assessment · Ethiopia</span>
+            <span className="lp-eyebrow"><span className="lp-pulse" /> Practical driver assessment · Ethiopia</span>
             <h1>A practical driving test you can audit.</h1>
-            <p>Identity, vehicle dynamics and in-cabin behaviour — scored against the rules and preserved as evidence.</p>
+            <p>Vehicle position and driving data, scored against versioned rules and kept as a record.</p>
             <div className="lp-actions">
-              <Link className="lp-btn lp-btn-light" to={entry}>{user ? 'Open the portal' : demoMode ? 'Open the live demo' : 'Sign in'} <Arrow /></Link>
+              <Link className="lp-btn lp-btn-light" to={entry}>{user ? 'Open the portal' : demoMode ? 'Open the demo' : 'Sign in'} <Arrow /></Link>
               <Link className="lp-btn lp-btn-outline" to="/candidate">Candidate portal</Link>
             </div>
             {demoMode && <p className="lp-fine">Demo with sample data. AI perception and video playback are simulated.</p>}
@@ -122,7 +122,7 @@ export function HomePage() {
         <div><Check /><span><b>Blind appeal review</b></span></div>
         <div><Check /><span><b>Two-human overrides</b></span></div>
         <div><Check /><span><b>Hash-chained audit</b></span></div>
-        <div><Check /><span><b>Offline-capable kit</b></span></div>
+        <div><Check /><span><b>Offline-capable kit software</b></span></div>
       </div>
 
       <section id="platform" className="lp-section">
@@ -132,11 +132,11 @@ export function HomePage() {
           
         </div>
         <div className="lp-steps">
-          <div className="lp-step"><span>01</span><h3>Identity</h3><p>Fayda check, in-car check, random recheck.</p></div>
-          <div className="lp-step"><span>02</span><h3>Measure</h3><p>Cameras, GPS/IMU and vehicle data.</p></div>
-          <div className="lp-step"><span>03</span><h3>Decide</h3><p>Versioned rules; licensed examiner decides.</p></div>
-          <div className="lp-step"><span>04</span><h3>Audit</h3><p>Rule, measurement, timestamp and clip.</p></div>
-          <div className="lp-step"><span>05</span><h3>Appeal</h3><p>Blind reviewer can challenge the AI.</p></div>
+          <div className="lp-step"><span>01</span><h3>Identity</h3><p>Planned: Fayda identity check.</p></div>
+          <div className="lp-step"><span>02</span><h3>Measure</h3><p>Designed for cameras, GPS and vehicle data.</p></div>
+          <div className="lp-step"><span>03</span><h3>Decide</h3><p>Versioned rules. Appeals are reviewed by people.</p></div>
+          <div className="lp-step"><span>04</span><h3>Audit</h3><p>Rule, measurement and timestamp. Video clips are planned.</p></div>
+          <div className="lp-step"><span>05</span><h3>Appeal</h3><p>A blind reviewer can override a fault; a second must agree.</p></div>
         </div>
       </section>
 
@@ -147,22 +147,22 @@ export function HomePage() {
           
         </div>
         <div className="lp-role-grid">
-          <article className="lp-role"><span className="lp-role-tag">Authority</span><h3>See the system, not just the score.</h3><ul><li>Oversight dashboards</li><li>Random audits</li><li>Appeal analytics</li></ul></article>
-          <article className="lp-role"><span className="lp-role-tag">Test centre</span><h3>Run a defensible practical test.</h3><ul><li>Portable kit</li><li>Rule-based scoring</li><li>Evidence per fault</li></ul></article>
-          <article className="lp-role"><span className="lp-role-tag">Schools &amp; fleets</span><h3>Assess before the official test.</h3><ul><li>Mock tests</li><li>Pre-hire screening</li><li>Periodic re-assessment</li></ul></article>
+          <article className="lp-role"><span className="lp-role-tag">Authority</span><h3>See the system, not just the score.</h3><ul><li>Audit log</li><li>Appeal review</li><li>Oversight figures (illustrative today)</li></ul></article>
+          <article className="lp-role"><span className="lp-role-tag">Test centre</span><h3>Run a defensible practical test.</h3><ul><li>Portable kit (planned)</li><li>Rule-based scoring</li><li>Evidence per fault</li></ul></article>
+          <article className="lp-role"><span className="lp-role-tag">Schools &amp; fleets</span><h3>Assess before the official test.</h3><ul><li>Mock tests (planned)</li><li>Pre-hire screening (planned)</li><li>Periodic re-assessment (planned)</li></ul></article>
         </div>
       </section>
 
       <section id="integrity" className="lp-section">
         <div className="lp-section-head">
           <span className="lp-eyebrow dark">Integrity by design</span>
-          <h2>No single actor can change a result alone.</h2>
+          <h2>No single person can override a fault alone.</h2>
           <p>Assessment and oversight are separate. No candidate fees. No per-pass fees.</p>
         </div>
         <div className="lp-feature-grid">
-          <Feature icon="identity" title="Identity, inside the car">Fayda check at check-in and in the vehicle.</Feature>
-          <Feature icon="measure" title="Evidence, not opinion">Two independent sources per fault; disagreement means no penalty.</Feature>
-          <Feature icon="decide" title="Human decision, AI challenge">AI can object; a blind second reviewer must approve.</Feature>
+          <Feature icon="identity" title="Identity, inside the car">Planned: Fayda identity check.</Feature>
+          <Feature icon="measure" title="Evidence, not opinion">Each fault shows what was measured and by which source.</Feature>
+          <Feature icon="decide" title="Two people to override">An automatic challenge (a template today) is recorded, and a second reviewer must approve.</Feature>
           <Feature icon="audit" title="Audit chain, not a database">Every action is hash-chained.</Feature>
           <Feature icon="appeal" title="Blind appeal review">Reviewer sees the evidence, not the candidate.</Feature>
         </div>
@@ -173,13 +173,13 @@ export function HomePage() {
           <div>
             <span className="lp-eyebrow light">Built for Ethiopia</span>
             <h2>Local identity. Local rules. Local evidence.</h2>
-            <p>Built for Fayda, the national checklist and low-infrastructure test centres.</p>
+            <p>Designed for Fayda identity, a national rule set and low-infrastructure test centres. Today’s rules are a demonstration set.</p>
           </div>
           <div className="lp-ethiopia-points">
-            <div><b>Fayda</b><span>Identity</span></div>
-            <div><b>Amharic + English</b><span>Reports</span></div>
-            <div><b>Offline-first</b><span>Recording</span></div>
-            <div><b>Commercial drivers</b><span>Reach</span></div>
+            <div><b>Fayda</b><span>Identity (planned)</span></div>
+            <div><b>English</b><span>Reports (Amharic planned)</span></div>
+            <div><b>Offline-first</b><span>Kit software</span></div>
+            <div><b>Commercial drivers</b><span>Planned reach</span></div>
           </div>
         </div>
       </section>

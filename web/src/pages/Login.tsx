@@ -43,10 +43,10 @@ export function LoginPage() {
         <div className="login-brand-copy">
           <span className="lp-eyebrow">Evidence-based practical driving assessment</span>
           <h1>Every test should be explainable.</h1>
-          <p>Identity, vehicle dynamics and rule-based scoring — one auditable record.</p>
+          <p>Driving data and rule-based scoring in one auditable record.</p>
           <ul className="login-points">
             <Point>Blind appeal review.</Point>
-            <Point>Two-human overrides; AI can only challenge.</Point>
+            <Point>Two-human overrides.</Point>
             <Point>Hash-chained audit trail.</Point>
           </ul>
         </div>
