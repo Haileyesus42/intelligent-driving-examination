@@ -1,5 +1,4 @@
-import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { api } from '../api';
 import { useAuth } from '../auth';
 import { isOpenStage, ResultBadge } from '../components/Badges';
@@ -24,10 +23,10 @@ const columns = (base: string): Column<SessionSummary>[] => [
 ];
 const BRIEF = ['id', 'time', 'kit', 'score', 'result', 'appeal'];
 
-export function SessionTable({ rows, brief, base = '/sessions' }: { rows: SessionSummary[]; brief?: boolean; base?: string }) {
+export function SessionTable({ rows, brief, base = '/sessions', search, onSearch }: { rows: SessionSummary[]; brief?: boolean; base?: string; search?: string; onSearch?: (q: string) => void }) {
   const nav = useNavigate();
   const all = columns(base);
-  return <DataTable label={t('allSessions')} rows={rows} columns={brief ? all.filter((c) => BRIEF.includes(c.key)) : all} rowKey={(s) => s.id} onOpen={(s) => nav(`${base}/${s.id}`, { state: { list: rows.map((r) => `${base}/${r.id}`) } })} />;
+  return <DataTable search={search} onSearch={onSearch} label={t('allSessions')} rows={rows} columns={brief ? all.filter((c) => BRIEF.includes(c.key)) : all} rowKey={(s) => s.id} onOpen={(s) => nav(`${base}/${s.id}`, { state: { list: rows.map((r) => `${base}/${r.id}`) } })} />;
 }
 
 const FILTERS: [string, StringKey][] = [['all', 'filterAll'], ['pass', 'filterPass'], ['fail', 'filterFail'], ['appeal', 'filterAppeal'], ['other', 'filterOther']];
@@ -37,15 +36,19 @@ const inFilter = (s: SessionSummary, f: string): boolean =>
 export function SessionsPage({ base }: { base?: string }) {
   const { user } = useAuth();
   const state = useLoad(() => api.sessions(), []);
-  const [filter, setFilter] = useState('all');
+  // Kept in the address, so that going back to the list keeps them.
+  const [params, setParams] = useSearchParams();
+  const filter = params.get('filter') ?? 'all';
+  const search = params.get('q') ?? '';
+  const set = (key: string, value: string) => setParams((p) => { if (value) p.set(key, value); else p.delete(key); return p; }, { replace: true });
   const blind = user?.role === 'reviewer' || user?.role === 'second_reviewer';
   return (
     <div className="stack-v">
       <div><h1>{t('sessionsTitle')}</h1><p className="muted">{t(blind ? 'sessionsBlind' : 'sessionsOpen')}</p></div>
       <div className="fx-row" role="group" aria-label={t('filterGroup')}>
-        {FILTERS.map(([k, label]) => <Button key={k} aria-pressed={filter === k} onClick={() => setFilter(k)}>{t(label)}</Button>)}
+        {FILTERS.map(([k, label]) => <Button key={k} aria-pressed={filter === k} onClick={() => set('filter', k === 'all' ? '' : k)}>{t(label)}</Button>)}
       </div>
-      <Load state={state}>{({ sessions }) => <Panel title={t('allSessions')} flush><SessionTable base={base} rows={sessions.filter((s) => inFilter(s, filter))} /></Panel>}</Load>
+      <Load state={state}>{({ sessions }) => <Panel title={t('allSessions')} flush><SessionTable base={base} search={search} onSearch={(q) => set('q', q)} rows={sessions.filter((s) => inFilter(s, filter))} /></Panel>}</Load>
     </div>
   );
 }

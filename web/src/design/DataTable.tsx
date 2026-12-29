@@ -11,9 +11,12 @@ export interface Column<T> {
 }
 
 /** Dense, sortable, filterable table. One row is in the tab order; arrows move, Enter opens. */
-export function DataTable<T>({ label, rows, columns, rowKey, onOpen }: { label: string; rows: readonly T[]; columns: Column<T>[]; rowKey: (r: T) => string; onOpen?: (r: T) => void }) {
+export function DataTable<T>({ label, rows, columns, rowKey, onOpen, search, onSearch }: { label: string; rows: readonly T[]; columns: Column<T>[]; rowKey: (r: T) => string; onOpen?: (r: T) => void; search?: string; onSearch?: (q: string) => void }) {
   const [sort, setSort] = useState<{ key: string; dir: SortDir } | null>(null);
-  const [query, setQuery] = useState('');
+  // The page may own the search text, to keep it in the address.
+  const [own, setOwn] = useState('');
+  const query = search ?? own;
+  const setQuery = onSearch ?? setOwn;
   const [cursor, setCursor] = useState(0);
   const filtered = rows.filter((r) => matches(columns.map((c) => c.value(r)), query));
   const col = columns.find((c) => c.key === sort?.key);
