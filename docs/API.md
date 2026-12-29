@@ -7,7 +7,7 @@ JSON over HTTPS. Errors: `{ "error": { "code", "message" } }`. All writes need h
 | GET | `/api/health`, `/api/ready` | none | Liveness / readiness |
 | GET | `/api/config` | none | `{ demoMode, version }` |
 | POST | `/api/auth/login` | none | Rate limited. Same error for unknown user and wrong password |
-| POST | `/api/auth/logout` | any | Clears cookie |
+| POST | `/api/auth/logout` | any | Revokes this sign-in and clears the cookie; audited as `auth.logout` |
 | GET | `/api/auth/me` | none | `{ user }` or `{ user: null }` |
 | GET | `/api/sessions` | all | Reviewers: assigned sessions only, identity hidden |
 | GET | `/api/sessions/:id` | all | Faults, score, telemetry, observations. Logs a `session.view` audit event |
