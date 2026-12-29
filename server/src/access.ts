@@ -2,6 +2,11 @@ import type { Appeal, Role } from '@fetena/shared';
 import type { DB } from './db.js';
 import { loadAppeal } from './repo.js';
 
+/** True for a staff token that carries an id and has not been signed out. Tokens without an id cannot be revoked, so they are refused. */
+export function isLiveToken(db: DB, jti: unknown): boolean {
+  return typeof jti === 'string' && !db.prepare('SELECT 1 FROM revoked_tokens WHERE token_id = ?').get(jti);
+}
+
 /** Reviewers and assessors see evidence but never the candidate's name, ID or test centre. */
 export const isBlind = (role: Role): boolean => role === 'reviewer' || role === 'second_reviewer' || role === 'assessor';
 

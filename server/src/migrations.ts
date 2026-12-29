@@ -252,4 +252,15 @@ WHEN (SELECT status FROM assessments WHERE id = OLD.assessment_id) = 'submitted'
 BEGIN SELECT RAISE(ABORT, 'submitted assessment is locked'); END;
 `,
   },
+  {
+    id: 6,
+    name: 'revoked sign-in tokens',
+    sql: `
+CREATE TABLE revoked_tokens (
+  token_id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL,
+  expires_at TEXT NOT NULL
+);
+`,
+  },
 ];

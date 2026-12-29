@@ -6,8 +6,8 @@ import type { DB } from './db.js';
 
 declare module '@fastify/jwt' {
   interface FastifyJWT {
-    payload: { sub: string; role: Role; name: string };
-    user: { sub: string; role: Role; name: string };
+    payload: { sub: string; role: Role; name: string; jti: string };
+    user: { sub: string; role: Role; name: string; jti: string; exp: number };
   }
 }
 

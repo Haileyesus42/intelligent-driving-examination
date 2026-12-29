@@ -11,6 +11,7 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ZodError } from 'zod';
 import type { Config } from './config.js';
+import { isLiveToken } from './access.js';
 import { loadSigningKey } from './rulepack.js';
 import type { DB } from './db.js';
 import { adminRoutes } from './routes/admin.js';
@@ -60,7 +61,7 @@ export async function buildApp(cfg: Config, db: DB): Promise<FastifyInstance> {
   app.decorate('authenticate', async (req, reply) => {
     try {
       await req.jwtVerify();
-      if (!(ROLES as readonly string[]).includes(req.user.role)) throw new Error('not a staff token');
+      if (!(ROLES as readonly string[]).includes(req.user.role) || !isLiveToken(db, req.user.jti)) throw new Error('not a live staff token');
     } catch {
       return reply.code(401).send({ error: { code: 'unauthenticated', message: 'Sign in to continue' } });
     }

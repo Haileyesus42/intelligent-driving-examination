@@ -58,6 +58,19 @@ describe('platform basics', () => {
     expect(bad.statusCode).toBe(401);
     expect(bad.json()).toEqual(none.json());
   });
+  it('ends the session on sign-out, for that sign-in only', async () => {
+    const copied = await login('manager');
+    const other = await login('manager');
+    expect((await app.inject({ method: 'POST', url: '/api/auth/logout', headers: copied })).statusCode).toBe(200);
+    expect((await get('/api/sessions', copied)).statusCode).toBe(401);
+    expect((await get('/api/auth/me', copied)).json()).toEqual({ user: null });
+    expect((await get('/api/sessions', other)).statusCode).toBe(200);
+    expect(db.prepare("SELECT COUNT(*) AS n FROM audit_events WHERE action = 'auth.logout'").get()).toEqual({ n: 1 });
+  });
+  it('refuses a sign-in token that cannot be revoked', async () => {
+    const token = app.jwt.sign({ sub: 'u-manager', role: 'manager', name: 'Centre manager' } as never, { expiresIn: '1h' });
+    expect((await get('/api/sessions', { cookie: `fetena_token=${token}` })).statusCode).toBe(401);
+  });
   it('blocks state-changing requests that lack the CSRF header', async () => {
     const res = await app.inject({ method: 'POST', url: '/api/auth/login', payload: { username: 'manager', password: DEMO_PASSWORD } });
     expect(res.statusCode).toBe(403);
