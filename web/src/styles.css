@@ -411,3 +411,4 @@ html{scroll-behavior:smooth}
 }
 
 .logo small{display:block;font:600 9px/1 Inter,sans-serif;letter-spacing:.16em;text-transform:uppercase;opacity:.55;margin-top:3px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}

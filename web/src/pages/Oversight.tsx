@@ -38,7 +38,7 @@ function View({ o }: { o: Oversight }) {
           <div className="sc"><table><thead><tr><th>Centre</th><th className="r">Examiner</th><th className="r">System</th></tr></thead>
             <tbody>{o.centres.map(([n, e, s]) => <tr key={n}><td>{n}</td><td className="r">{e}%</td><td className="r">{s}%</td></tr>)}</tbody></table></div></div>
         <div className="card"><h2>Reviewer override rate</h2>
-          <div className="sc"><table><thead><tr><th>Reviewer</th><th className="r">Overrides</th><th /></tr></thead>
+          <div className="sc"><table><thead><tr><th>Reviewer</th><th className="r">Overrides</th><th><span className="sr-only">Note</span></th></tr></thead>
             <tbody>{o.reviewers.map(([n, r]) => <tr key={n}><td>{n}</td><td className="r">{r}%</td><td>{r > 3 * o.networkOverrideAvg && <span className="flag">Far above average ({o.networkOverrideAvg}%)</span>}</td></tr>)}</tbody></table></div></div>
       </div>
     </>

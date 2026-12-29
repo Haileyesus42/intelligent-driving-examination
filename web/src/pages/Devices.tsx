@@ -23,7 +23,7 @@ export function DevicesPage() {
       <Async state={state}>
         {({ devices }) => devices.length === 0 ? <Empty title="No devices registered">The seeded sessions are mock data. Register a kit to upload real tests.</Empty> : (
           <div className="card sc"><table className="stack">
-            <thead><tr><th>Kit</th><th>ID</th><th>Status</th><th>Last upload contact</th><th>Health</th><th className="r">Sessions</th><th /></tr></thead>
+            <thead><tr><th>Kit</th><th>ID</th><th>Status</th><th>Last upload contact</th><th>Health</th><th className="r">Sessions</th><th><span className="sr-only">Actions</span></th></tr></thead>
             <tbody>{devices.map((d) => (
               <tr key={d.id} id={d.id}>
                 <td data-l="Kit"><b>{d.kit}</b></td><td data-l="ID"><code>{d.id}</code></td>
