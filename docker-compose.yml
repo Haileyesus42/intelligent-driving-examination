@@ -1,0 +1,14 @@
+services:
+  fetena:
+    build: .
+    ports: ["3000:3000"]
+    environment:
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}   # use true behind HTTPS
+      SEED_ON_START: ${SEED_ON_START:-true}    # mock data; set false for real use
+      DEMO_MODE: ${DEMO_MODE:-true}
+    volumes:
+      - fetena-data:/data
+    restart: unless-stopped
+volumes:
+  fetena-data:

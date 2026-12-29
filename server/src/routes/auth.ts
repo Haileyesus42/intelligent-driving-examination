@@ -1,0 +1,46 @@
+import { loginBody, type Role } from '@fetena/shared';
+import type { FastifyInstance } from 'fastify';
+import { appendAudit } from '../audit.js';
+import { verifyPassword } from '../password.js';
+
+// A fixed hash so that unknown usernames cost the same time as wrong passwords.
+const DUMMY = 'scrypt$00000000000000000000000000000000$' + '00'.repeat(64);
+
+export async function authRoutes(app: FastifyInstance): Promise<void> {
+  app.post('/api/auth/login', { config: { rateLimit: { max: app.cfg.LOGIN_RATE_MAX, timeWindow: '1 minute' } } }, async (req, reply) => {
+    const body = loginBody.parse(req.body);
+    const u = app.db.prepare('SELECT id, display_name, role, password_hash FROM users WHERE username = ?').get(body.username) as
+      | { id: string; display_name: string; role: Role; password_hash: string }
+      | undefined;
+    const ok = verifyPassword(body.password, u?.password_hash ?? DUMMY) && !!u;
+    if (!ok || !u) {
+      appendAudit(app.db, { actorId: null, actorRole: null, action: 'auth.login_failed', entity: `user:${body.username}` });
+      return reply.code(401).send({ error: { code: 'bad_credentials', message: 'Wrong username or password' } });
+    }
+    const token = app.jwt.sign({ sub: u.id, role: u.role, name: u.display_name }, { expiresIn: `${app.cfg.SESSION_HOURS}h` });
+    reply.setCookie('fetena_token', token, {
+      httpOnly: true,
+      sameSite: 'strict',
+      secure: app.cfg.COOKIE_SECURE,
+      path: '/',
+      maxAge: app.cfg.SESSION_HOURS * 3600,
+    });
+    appendAudit(app.db, { actorId: u.id, actorRole: u.role, action: 'auth.login', entity: `user:${u.id}` });
+    return { user: { id: u.id, name: u.display_name, role: u.role } };
+  });
+
+  app.post('/api/auth/logout', async (req, reply) => {
+    reply.clearCookie('fetena_token', { path: '/' });
+    return { ok: true };
+  });
+
+  // Answers 200 either way so a signed-out page load does not log a console error.
+  app.get('/api/auth/me', async (req) => {
+    try {
+      await req.jwtVerify();
+      return { user: { id: req.user.sub, name: req.user.name, role: req.user.role } };
+    } catch {
+      return { user: null };
+    }
+  });
+}

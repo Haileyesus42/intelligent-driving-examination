@@ -1,0 +1,19 @@
+# UNTESTED. See README.md.
+[Unit]
+Description=Fetena yard base station (RTCM relay)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=fetena
+WorkingDirectory=/var/lib/fetena
+ExecStart=/usr/bin/node /opt/fetena/edge/dist/cli.js base --port 2101 --dir /var/lib/fetena/base
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/fetena
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

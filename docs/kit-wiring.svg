@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 760" font-family="Inter, Arial, sans-serif" font-size="13">
+<defs>
+ <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#13232a"/></marker>
+ <style>
+  .b{fill:#fff;stroke:#0b6e7f;stroke-width:1.6;rx:10}
+  .g{fill:#f2f5f6;stroke:#9fb2b8;stroke-width:1.2;stroke-dasharray:6 4;rx:14}
+  .h{font-weight:700;font-size:14px;fill:#073d48}
+  .t{fill:#13232a}.m{fill:#587077;font-size:12px}
+  .l{stroke:#13232a;stroke-width:1.6;fill:none}
+  .p{stroke:#c4361a;stroke-width:1.8;fill:none}
+  .w{stroke:#0b6e7f;stroke-width:1.6;fill:none;stroke-dasharray:5 4}
+  .lab{font-size:11.5px;fill:#13232a;paint-order:stroke;stroke:#fff;stroke-width:4px}
+ </style>
+</defs>
+<text x="20" y="26" class="h" font-size="17">Fetena car kit: wiring and data flow (design, not yet built)</text>
+<!-- roof -->
+<rect class="g" x="20" y="50" width="270" height="150"/><text x="34" y="74" class="h">Roof</text>
+<rect class="b" x="40" y="90" width="100" height="50"/><text x="52" y="112" class="t">GNSS antenna A</text><text x="52" y="128" class="m">rear</text>
+<rect class="b" x="165" y="90" width="105" height="50"/><text x="176" y="112" class="t">GNSS antenna B</text><text x="176" y="128" class="m">front, ≥1 m apart</text>
+<text x="40" y="170" class="m">Both on the centreline, same height, ground plane</text>
+<!-- cameras -->
+<rect class="g" x="20" y="220" width="270" height="200"/><text x="34" y="244" class="h">Cameras (PoE, H.264/H.265)</text>
+<rect class="b" x="40" y="258" width="230" height="34"/><text x="52" y="280" class="t">Front · Rear · Left · Right (exterior)</text>
+<rect class="b" x="40" y="302" width="230" height="34"/><text x="52" y="324" class="t">Cabin: driver face · cabin wide</text>
+<text x="40" y="364" class="m">Exterior: magnetic mounts + tether, IP67.</text><text x="40" y="382" class="m">One Ethernet cable each (data + power).</text><text x="40" y="400" class="m">Streams are copied, not re-encoded.</text>
+<!-- vehicle -->
+<rect class="g" x="20" y="440" width="270" height="300"/><text x="34" y="464" class="h">Vehicle (read-only, never control)</text>
+<rect class="b" x="40" y="480" width="230" height="56"/><text x="52" y="502" class="t">OBD-II port</text><text x="52" y="520" class="m">speed (010D), rpm (010C)</text>
+<rect class="b" x="40" y="556" width="230" height="56"/><text x="52" y="578" class="t">Reverse-lamp wire</text><text x="52" y="596" class="m">tapped with a fused harness</text>
+<rect class="b" x="40" y="632" width="230" height="56"/><text x="52" y="654" class="t">12 V supply</text><text x="52" y="672" class="m">own fused feed + buffer battery</text>
+<text x="40" y="716" class="m">Portable option: battery only, no vehicle wiring.</text>
+<!-- enclosure -->
+<rect class="g" x="400" y="50" width="450" height="690"/><text x="414" y="74" class="h">Sealed enclosure (IP65, tamper switch, seals)</text>
+<rect class="b" x="430" y="100" width="190" height="86"/><text x="442" y="124" class="t">Dual-antenna RTK receiver</text><text x="442" y="142" class="m">NMEA: GGA · RMC · HDT, ≥4 Hz</text><text x="442" y="158" class="m">PPS output for the clock</text><text x="442" y="174" class="m">RTCM corrections in</text>
+<rect class="b" x="430" y="236" width="190" height="70"/><text x="442" y="260" class="t">PoE switch</text><text x="442" y="278" class="m">≥ 40 W PoE budget</text>
+<rect class="b" x="650" y="150" width="170" height="180"/><text x="662" y="174" class="t">Computer + NVMe</text><text x="662" y="194" class="m">edge package (Node 22)</text><text x="662" y="210" class="m">ffmpeg segment copy</text><text x="662" y="226" class="m">chrony + PPS clock</text><text x="662" y="242" class="m">outbox (store and</text><text x="662" y="258" class="m">forward queue)</text><text x="662" y="282" class="m">UART/USB ← receiver</text><text x="662" y="298" class="m">USB/BT ← OBD adapter</text><text x="662" y="314" class="m">GPIO ← isolated inputs</text>
+<rect class="b" x="430" y="356" width="190" height="62"/><text x="442" y="380" class="t">OBD adapter (read-only)</text><text x="442" y="398" class="m">reputable, tested per car model</text>
+<rect class="b" x="650" y="376" width="170" height="86"/><text x="662" y="400" class="t">Isolated inputs</text><text x="662" y="418" class="m">reverse lamp (opto)</text><text x="662" y="434" class="m">enclosure tamper switch</text><text x="662" y="450" class="m">power-fail signal</text>
+<rect class="b" x="430" y="486" width="190" height="62"/><text x="442" y="510" class="t">4G/LTE router + Wi-Fi</text><text x="442" y="528" class="m">kit Wi-Fi, uplink</text>
+<rect class="b" x="430" y="600" width="390" height="92"/><text x="442" y="624" class="t">Power: fuse → isolated DC-DC → 5 V / 12 V rails</text><text x="442" y="642" class="m">Separate fuse per load. Hold-up capacitor gives time for a clean shutdown.</text><text x="442" y="660" class="m">Battery 12 V LiFePO4 20 Ah ≈ 3 h at 70 W.</text>
+<!-- right -->
+<rect class="b" x="940" y="80" width="270" height="76"/><text x="952" y="106" class="t">Fetena platform</text><text x="952" y="124" class="m">POST /api/ingest/sessions</text><text x="952" y="140" class="m">PUT …/segments/:n  (signed)</text>
+<rect class="b" x="940" y="200" width="270" height="70"/><text x="952" y="226" class="t">Operator tablet</text><text x="952" y="244" class="m">start / stop test, pre-test check</text><text x="952" y="258" class="m">(operator app not built yet)</text>
+<rect class="b" x="940" y="320" width="270" height="110"/><text x="952" y="346" class="t">Yard RTK base station</text><text x="952" y="364" class="m">fixed, surveyed antenna on a monument</text><text x="952" y="380" class="m">sends RTCM corrections over the yard</text><text x="952" y="396" class="m">Wi-Fi (or licensed radio)</text>
+<!-- lines -->
+<path class="l" d="M90 140V184H345V140H430" marker-end="url(#a)"/><path class="l" d="M217 140V172H345"/><text class="lab" x="296" y="198">2 RF cables</text>
+<path class="l" d="M290 320H340V271H430" marker-end="url(#a)"/><text class="lab" x="300" y="312">Ethernet / PoE</text>
+<path class="l" d="M620 271H640V240H650" marker-end="url(#a)"/><text class="lab" x="595" y="228">Ethernet</text>
+<path class="l" d="M620 140H636V190H650" marker-end="url(#a)"/><text class="lab" x="628" y="130">UART / USB</text>
+<path class="l" d="M270 508H350V387H430" marker-end="url(#a)"/><text class="lab" x="280" y="500">OBD-II</text>
+<path class="l" d="M620 387H638V300H650" marker-end="url(#a)"/><text class="lab" x="596" y="432">USB / BT</text>
+<path class="l" d="M270 584H330V440H650" marker-end="url(#a)"/><text class="lab" x="300" y="576">reverse lamp (via opto)</text>
+<path class="p" d="M270 660H400V646H430"/><text class="lab" x="300" y="652" fill="#c4361a">12 V (fused)</text>
+<path class="w" d="M620 500H880V118H940" marker-end="url(#a)"/><text class="lab" x="640" y="496">LTE uplink to platform</text>
+<path class="w" d="M940 235H900V520H620" marker-end="url(#a)"/><text class="lab" x="640" y="516">Wi-Fi to operator tablet</text>
+<path class="w" d="M940 375H920V540H620" marker-end="url(#a)"/><text class="lab" x="640" y="536">RTCM corrections (computer forwards to receiver)</text>
+<path class="l" d="M735 376V330" marker-end="url(#a)"/><text class="lab" x="745" y="360">GPIO</text>
+</svg>

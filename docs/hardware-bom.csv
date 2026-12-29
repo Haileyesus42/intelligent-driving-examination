@@ -1,0 +1,27 @@
+Kit,Group,Item,Qty,Unit low USD,Unit high USD,Line low USD,Line high USD,Notes,Software link
+Car kit,Position,Dual-antenna RTK GNSS receiver (heading capable),1,350,1000,350,1000,"Needs GGA+RMC+HDT NMEA at >=4 Hz. Candidates: u-blox ZED-F9P x2 boards, ZED-F9H board, or Septentrio mosaic-H. VERIFY it outputs HDT (some modules give UBX relative-position instead)","nmea.ts expects GGA, RMC, HDT"
+Car kit,Position,Multi-band GNSS antenna,2,60,130,120,260,"Survey-grade, with ground plane, magnetic roof mount. Baseline between the two >= 1 m, along the car's centreline",heading = line between antennas
+Car kit,Position,"Antenna cable (low-loss, SMA/TNC) + roof pass-through",2,10,30,20,60,Short runs; seal the door/window pass-through,
+Car kit,Compute,"Single-board computer, 8 GB (e.g. Raspberry Pi 5 class) with active cooling",1,80,300,80,300,"Or an industrial fanless PC (upper end). Many SBCs have NO hardware video encoder, so use cameras that encode on-board",runs the edge package (Node 22)
+Car kit,Compute,NVMe SSD 512 GB (endurance-rated) + carrier board,1,70,160,70,160,~250 ten-minute 6-camera tests of local buffer,outbox holds tests until uploaded
+Car kit,Compute,Real-time clock + supercap/battery hold-up,1,10,40,10,40,Clean shutdown when power drops,
+Car kit,Video,"Weatherproof PoE IP camera, H.264/H.265, RTSP, wide angle",4,40,120,160,480,"Front, rear, left, right. Exterior magnetic mounts + safety tether. Choose ones with on-board encoding",segments written with ffmpeg -c copy
+Car kit,Video,Indoor PoE camera for the cabin (driver face / cabin wide),2,35,100,70,200,Driver face camera needs good low-light and anti-glare behaviour (sun glare broke the demo's mirror check),needed for future gaze/identity AI
+Car kit,Video,"PoE switch, 8-port, 12 V input, industrial",1,50,120,50,120,Total PoE budget >= 40 W,
+Car kit,Network,4G/LTE router with Wi-Fi (kit Wi-Fi + uplink),1,80,200,80,200,Check Ethiopian operator bands and ECA type approval,uploads; operator tablet connects here
+Car kit,Vehicle link,"OBD-II adapter, read-only (reputable, not a bare clone)",1,30,120,30,120,Many cheap ELM327 clones misbehave. Test each car model,"obd.ts reads PID 010D speed, 010C rpm"
+Car kit,Vehicle link,Reverse-lamp sense: opto-isolator board + fused tap harness,1,15,40,15,40,Taps the reverse-lamp wire through an opto-isolator. Never connect the vehicle wire straight to a GPIO,Recorder uses reverse lamp to tell rollback from deliberate reversing
+Car kit,Integrity,Enclosure tamper switch + tamper-evident seals,1,10,30,10,30,Switch wired to a GPIO,Recorder.reportTamper()
+Car kit,Power,12 V LiFePO4 battery 20 Ah with BMS,1,120,200,120,200,~3 h at 70 W. Buffer battery; charge from the car or mains,
+Car kit,Power,"Fused distribution, isolated DC-DC (12 to 5 V, 12 V rails), connectors",1,50,120,50,120,Fuse close to the battery. Separate fused feeds per load,
+Car kit,Mechanical,"IP65 enclosure, mounts, glands, cable, strain relief",1,100,250,100,250,Dust is the main enemy on unpaved yards,
+Car kit,Operator,Operator tablet (any rugged Android/Windows),1,100,250,100,250,Starts and stops tests; shows pre-test check,operator app NOT built yet
+Car kit,Misc,"Spares (fuses, cables, connectors), labels, SIM",1,60,150,60,150,,
+Car kit,TOTAL,,,,,1495,3980,"Rough order of magnitude. Excludes shipping, duty, VAT, labour. Get quotes",
+Yard base station,Position,"RTK base receiver (single-band-pair multi-band, e.g. ZED-F9P class)",1,200,300,200,300,Outputs RTCM3 corrections,
+Yard base station,Position,Survey-grade GNSS antenna + mast/mount on a fixed monument,1,150,300,150,300,"Open sky, rigid, no multipath. Surveyed once",
+Yard base station,Compute,Small computer to run the base (SBC or mini PC),1,60,120,60,120,,
+Yard base station,Network,Outdoor Wi-Fi access point covering the whole yard,1,50,150,50,150,Carries corrections to cars and uploads; or a licensed UHF radio (check ECA licensing),
+Yard base station,Power,Mains + UPS/battery for the base,1,100,200,100,200,Base must stay on during tests,
+Yard base station,Mechanical,"Weatherproof box, surge protection, cabling",1,60,150,60,150,,
+Yard base station,TOTAL,,,,,620,1220,"Rough order of magnitude. Excludes shipping, duty, VAT, labour. Get quotes",

@@ -1,0 +1,15 @@
+#!/bin/sh
+# UNTESTED. NetworkManager dispatcher: record whether the active uplink is one we may send large video over.
+# Wired Ethernet and the yard Wi-Fi count as unmetered. The mobile (LTE) modem does not. Anything else is treated as metered.
+# Unknown is deliberately metered: a surprise mobile-data bill is worse than a late upload.
+YARD_WIFI_NAME="${FETENA_YARD_WIFI:-yard-wifi}"   # set to your yard network's name
+mkdir -p /run/fetena
+state=metered
+case "$CONNECTION_ID" in
+  "$YARD_WIFI_NAME") [ "$2" = "up" ] && state=unmetered ;;
+esac
+case "$DEVICE_IFACE" in
+  eth*|en*) [ "$2" = "up" ] && state=unmetered ;;
+esac
+[ "$2" = "down" ] && state=offline
+echo "$state" > /run/fetena/network

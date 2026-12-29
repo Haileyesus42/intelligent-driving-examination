@@ -1,0 +1,26 @@
+# UNTESTED. See README.md.
+[Unit]
+Description=Fetena in-vehicle kit
+After=network-online.target chrony.service
+Wants=network-online.target
+
+[Service]
+User=fetena
+WorkingDirectory=/var/lib/fetena
+# The tablet operator page (hardware.operator in kit.json) is how tests are started. Open its port on the kit's Wi-Fi only.
+ExecStart=/usr/bin/node /opt/fetena/edge/dist/cli.js run --dir /var/lib/fetena/kit
+Restart=always
+RestartSec=3
+# On shutdown the service saves any running test as "interrupted" before exiting. Give it time to finish writing.
+TimeoutStopSec=30
+KillSignal=SIGTERM
+RuntimeDirectory=fetena
+# Hardening
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/fetena
+PrivateTmp=true
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

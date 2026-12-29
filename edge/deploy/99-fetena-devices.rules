@@ -1,0 +1,3 @@
+# UNTESTED. Fill in the vendor and product IDs of YOUR receiver and OBD adapter (see `lsusb`), then use these stable paths in kit.json.
+# SUBSYSTEM=="tty", ATTRS{idVendor}=="XXXX", ATTRS{idProduct}=="YYYY", SYMLINK+="fetena-gnss"
+# SUBSYSTEM=="tty", ATTRS{idVendor}=="XXXX", ATTRS{idProduct}=="ZZZZ", SYMLINK+="fetena-obd"
