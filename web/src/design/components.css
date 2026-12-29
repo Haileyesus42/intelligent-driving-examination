@@ -131,3 +131,4 @@
 .fx .history{list-style:none;margin:0;padding:0;display:grid;gap:var(--fx-s2)}
 .fx .history li{display:grid}
 .fx .quote{margin:0 0 var(--fx-s2)}
+.fx .entry{border-top:1px solid var(--fx-line);padding-top:var(--fx-s2)}

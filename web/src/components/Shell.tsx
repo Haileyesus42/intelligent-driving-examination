@@ -10,6 +10,7 @@ import { t, type StringKey } from '../design/strings';
 import { useOnline } from '../design/useOnline';
 import { ROLE_LABEL } from '../format';
 import { useQueueData } from '../queueData';
+import { mayLeave } from '../unsaved';
 import { RecordsTabs } from './RecordsTabs';
 
 const REVIEWERS = ['reviewer', 'second_reviewer'];
@@ -77,7 +78,7 @@ function SignedIn() {
           <Link to="/">{t('portalHome')}</Link>
           <Button aria-pressed={theme === 'light'} onClick={toggleTheme}>{t('lightTheme')}</Button>
           <span className="muted">{user!.name}</span>
-          <Button onClick={() => void signOut()}>{t('signOut')}</Button>
+          <Button onClick={() => { if (mayLeave()) void signOut(); }}>{t('signOut')}</Button>
         </span>
       </>}>
         <main id="main" ref={main} tabIndex={-1} className="page stack-v"><RecordsTabs /><Outlet context={queue} /></main>

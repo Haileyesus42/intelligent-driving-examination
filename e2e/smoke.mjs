@@ -261,6 +261,9 @@ try {
   await one.selectOption('select[aria-label="Rule"]', 'SLOPE_ROLLBACK');
   await one.click('button:has-text("Add at")');
   check((await one.getByTestId('entry').count()) === 1, 'a deduction cites the current time');
+  one.once('dialog', (d) => d.dismiss()); await one.locator('nav a:has-text("Queue")').click();
+  await one.waitForTimeout(300);
+  check(/\/assessments\//.test(one.url()) && (await one.getByTestId('entry').count()) === 1, 'leaving with unsaved entries asks first and keeps them');
   await one.click('button:text-is("Save draft")'); await one.waitForSelector('text=All changes saved');
   await one.reload(); await one.waitForSelector('[data-testid=entry]');
   check(true, 'the draft survives a reload');

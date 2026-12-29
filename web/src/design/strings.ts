@@ -48,6 +48,7 @@ const en = {
   effectEscalate: 'Sends the override to a second reviewer. The score stays {from} until they approve.',
   effectApprove: 'Removes fault {n}. The score changes from {from} to {to}. This cannot be undone.',
   effectReject: 'Keeps fault {n}. The score stays {from}. This cannot be undone.',
+  yourEntries: 'Your deductions', leaveUnsaved: 'You have unsaved entries. Leave and lose them?',
   // live template
   notConnected: 'Not connected', liveFeature: 'Live monitoring', liveWhy: 'No live feed is connected. This is the planned layout; nothing on this page comes from a test.',
   liveCameras: 'Cameras', liveYard: 'Yard position', liveYardFigure: 'Outline of the yard. No vehicle position is shown.', liveStage: 'Stage', liveEvents: 'Events', liveNoEvents: 'Events will appear here when a feed is connected.',
