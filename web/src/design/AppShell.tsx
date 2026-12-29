@@ -13,7 +13,7 @@ export function AppShell({ nav, status, children, brand }: { nav: NavItem[]; sta
         {nav.map((n) => <Link key={n.href} to={n.href} aria-current={n.current ? 'page' : undefined}><Icon name={n.icon} />{n.label}{n.count !== undefined && <span className="count" aria-label={`${n.count} need you`}>{n.count}</span>}</Link>)}
       </nav>
       <div>
-        <div className="status">{status}</div>
+        <header className="status">{status}</header>
         <div className="content">{children}</div>
       </div>
     </div>

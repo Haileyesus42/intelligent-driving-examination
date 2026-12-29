@@ -129,7 +129,7 @@ export function SessionCase({ d, track, head, decision, initialFault = null, zoo
       <Panel title={selected ? t('evidenceFor', { n: selected.id }) : t('selectedFault')}>
         {!selected ? <span className="muted">{t('chooseFault')}</span> : (
           <EvidenceCard onJump={() => { clock.select(selected); player.current?.focus(); }} removed={removedLabel(selected.fault)} e={{ ...selected.fault, severity: selected.tone, severityLabel: selected.fault.severity }}>
-            <div className="scroll" tabIndex={0} role="region" aria-label={t('evidenceFor', { n: selected.id })}>
+            <div className="scroll" tabIndex={0} role="region" aria-label={t('measurements')}>
               <table className="grid-t">
                 <thead><tr><th>{t('source')}</th><th className="fx-num">{t('value')}</th><th>{t('quality')}</th><th>{t('used')}</th></tr></thead>
                 <tbody>{selected.fault.measurements.map((m) => (

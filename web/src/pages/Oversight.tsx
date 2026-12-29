@@ -15,7 +15,7 @@ function View({ o }: { o: Oversight }) {
   return (
     <>
       <div className="vh"><h1>Oversight</h1><p>{o.headline}.</p></div>
-      {o.source === 'mock' && <p className="st warn" role="note">Illustrative figures. They are not calculated from the tests in this system.</p>}
+      {o.source === 'mock' && <p className="note" role="note">Illustrative figures. They are not calculated from the tests in this system.</p>}
       <div className="kpis">
         <div><b>{o.tests}</b><span>Tests compared</span></div>
         <div><b>{pct(o.examinerPass, o.tests)}</b><span>Examiners passed</span></div>
