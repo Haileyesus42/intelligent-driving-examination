@@ -71,6 +71,13 @@ describe('platform basics', () => {
     const token = app.jwt.sign({ sub: 'u-manager', role: 'manager', name: 'Centre manager' } as never, { expiresIn: '1h' });
     expect((await get('/api/sessions', { cookie: `fetena_token=${token}` })).statusCode).toBe(401);
   });
+  it('does not record what was typed as the username of a failed sign-in', async () => {
+    const secret = 'My-Secret-Passw0rd';
+    for (const username of [secret, 'manager']) await app.inject({ method: 'POST', url: '/api/auth/login', headers: H, payload: { username, password: 'nope' } });
+    const rows = db.prepare("SELECT entity FROM audit_events WHERE action = 'auth.login_failed' ORDER BY seq").all() as { entity: string }[];
+    expect(rows.map((r) => r.entity)).toEqual(['user:unknown', expect.stringMatching(/^user:u-/)]);
+    expect(JSON.stringify(db.prepare('SELECT * FROM audit_events').all())).not.toContain(secret);
+  });
   it('blocks state-changing requests that lack the CSRF header', async () => {
     const res = await app.inject({ method: 'POST', url: '/api/auth/login', payload: { username: 'manager', password: DEMO_PASSWORD } });
     expect(res.statusCode).toBe(403);

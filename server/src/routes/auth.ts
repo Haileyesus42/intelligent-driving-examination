@@ -16,7 +16,8 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
       | undefined;
     const ok = verifyPassword(body.password, u?.password_hash ?? DUMMY) && !!u;
     if (!ok || !u) {
-      appendAudit(app.db, { actorId: null, actorRole: null, action: 'auth.login_failed', entity: `user:${body.username}` });
+      // Never the typed text: people type passwords into the username box, and this log cannot be edited.
+      appendAudit(app.db, { actorId: null, actorRole: null, action: 'auth.login_failed', entity: u ? `user:${u.id}` : 'user:unknown' });
       return reply.code(401).send({ error: { code: 'bad_credentials', message: 'Wrong username or password' } });
     }
     const token = app.jwt.sign({ sub: u.id, role: u.role, name: u.display_name, jti: randomUUID() }, { expiresIn: `${app.cfg.SESSION_HOURS}h` });
