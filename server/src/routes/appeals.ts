@@ -17,7 +17,7 @@ import {
   saveAppeal,
   toSummary,
 } from '../repo.js';
-import { isBlind } from '../access.js';
+import { isBlind, SESSION_ROLES } from '../access.js';
 import { redactName } from '../candidate.js';
 
 const idParam = z.object({ id: z.string().regex(/^A-\d{4}$/) });
@@ -25,7 +25,7 @@ const idParam = z.object({ id: z.string().regex(/^A-\d{4}$/) });
 const notFound = { error: { code: 'not_found', message: 'Appeal not found' } };
 
 export async function appealRoutes(app: FastifyInstance): Promise<void> {
-  app.get('/api/appeals', { preHandler: [app.authenticate] }, async (req) => {
+  app.get('/api/appeals', { preHandler: [app.authenticate, app.requireRole(...SESSION_ROLES)] }, async (req) => {
     const blind = isBlind(req.user.role as Role);
     return {
       appeals: listAppealsFor(app.db, req.user).map((a) => {
@@ -35,7 +35,7 @@ export async function appealRoutes(app: FastifyInstance): Promise<void> {
     };
   });
 
-  app.get('/api/appeals/:id', { preHandler: [app.authenticate] }, async (req, reply) => {
+  app.get('/api/appeals/:id', { preHandler: [app.authenticate, app.requireRole(...SESSION_ROLES)] }, async (req, reply) => {
     const { id } = idParam.parse(req.params);
     const a = loadAppeal(app.db, id);
     const allowed = a && (!isBlind(req.user.role) || a.reviewerId === req.user.sub || a.secondReviewerId === req.user.sub);
@@ -59,7 +59,7 @@ export async function appealRoutes(app: FastifyInstance): Promise<void> {
     };
   });
 
-  app.post('/api/appeals/:id/actions', { preHandler: [app.authenticate] }, async (req, reply) => {
+  app.post('/api/appeals/:id/actions', { preHandler: [app.authenticate, app.requireRole(...SESSION_ROLES)] }, async (req, reply) => {
     const { id } = idParam.parse(req.params);
     const action = appealActionBody.parse(req.body);
     const actor = { id: req.user.sub, role: req.user.role as Role };

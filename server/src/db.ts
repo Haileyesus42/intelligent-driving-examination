@@ -20,9 +20,17 @@ export function migrate(db: DB): void {
   const done = new Set((db.prepare('SELECT id FROM _migrations').all() as { id: number }[]).map((r) => r.id));
   for (const m of migrations) {
     if (done.has(m.id)) continue;
-    db.transaction(() => {
+    const apply = db.transaction(() => {
       db.exec(m.sql);
+      if (m.rebuild && (db.pragma('foreign_key_check') as unknown[]).length > 0) throw new Error(`migration ${m.id} would break foreign keys`);
       db.prepare('INSERT INTO _migrations (id, name, applied_at) VALUES (?, ?, ?)').run(m.id, m.name, new Date().toISOString());
-    })();
+    });
+    // SQLite ignores this pragma inside a transaction, so it is set around it.
+    if (m.rebuild) db.pragma('foreign_keys = OFF');
+    try {
+      apply();
+    } finally {
+      if (m.rebuild) db.pragma('foreign_keys = ON');
+    }
   }
 }

@@ -19,6 +19,9 @@ Be honest with partners and regulators about this list.
 | Users | 5 demo accounts, one shared password | Real accounts, SSO or MFA, password reset, user admin UI |
 | Candidate access | Staff view only | Candidate portal with identity checks, appeal submission |
 
+## Independent assessment
+Built and tested, but a **dry run**: with no video, assessors judge from telemetry and the yard map only, so they cannot see mirror checks or signals and their agreement with the system proves nothing yet. No adjudication, no rule for which result is official, no conflict-of-interest check, and no user administration (assessor accounts exist only in freshly seeded demo data).
+
 ## Edge software (docs/EDGE.md): what is and is not real
 - **Real and tested**: NMEA and OBD parsing, projection to the yard map, motion-based direction, 7 geometry/telemetry detectors, durable upload queue with retry, device key handling
 - **Never run on real hardware.** No RTK receiver, car, camera or board was available. The simulator feeds correctly formatted text through the real parsers, which proves the logic, not the wiring, timing, noise or vibration of a real car

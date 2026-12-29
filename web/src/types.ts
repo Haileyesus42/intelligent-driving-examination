@@ -1,4 +1,20 @@
-import type { Appeal, AppealAction, AppealStage, Fault, ResultState, Role, RuleSet, ScoreResult } from '@fetena/shared';
+import type { Appeal, AppealAction, AppealStage, Fault, ResultState, Role, RuleItem, RuleSet, ScoreResult } from '@fetena/shared';
+
+export type AssessmentStatus = 'draft' | 'submitted' | 'voided';
+export interface AssessmentRow { id: string; sessionId: string; category: string; status: AssessmentStatus; assignedAt: string; submittedAt: string | null; assessorName?: string }
+export interface AssessmentEntry { ruleId: string; timeSec: number; note: string }
+export interface AssessmentWork {
+  id: string; sessionId: string; category: string; status: AssessmentStatus; revision: number;
+  rules: RuleSet & { items: RuleItem[] };
+  telemetry: Telemetry; trackId: string | null; phases: [number, number, string][];
+  integrity: { segmentsVerified: number; segmentsTotal: number; tamperEvents: number; rtkFixedPct: number } | null;
+  draft: { entries: AssessmentEntry[]; note: string };
+}
+export interface Comparison {
+  system: { total: number; passed: boolean } | null;
+  assessors: { assessmentId: string; name?: string; status: AssessmentStatus; total: number | null; passed: boolean | null }[];
+  items: { ruleId: string; title: string; system: { points: number; timeSec: number } | null; assessors: ({ points: number; times: number[] } | null)[]; differs: boolean }[];
+}
 
 export interface User { id: string; name: string; role: Role }
 export interface SessionSummary {

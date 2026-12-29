@@ -18,7 +18,7 @@ if (shots) mkdirSync(shots, { recursive: true });
 
 const dir = mkdtempSync(join(tmpdir(), 'fetena-e2e-'));
 const server = spawn('node', ['server/dist/index.js'], {
-  env: { ...process.env, NODE_ENV: 'production', JWT_SECRET: 'e2e-secret-e2e-secret-e2e-secret-1234', COOKIE_SECURE: 'false', SEED_ON_START: 'true', DEMO_MODE: 'true', PORT: String(PORT), HOST: '127.0.0.1', DATABASE_PATH: join(dir, 'e2e.db'), LOG_LEVEL: 'warn' },
+  env: { ...process.env, NODE_ENV: 'production', JWT_SECRET: 'e2e-secret-e2e-secret-e2e-secret-1234', COOKIE_SECURE: 'false', SEED_ON_START: 'true', DEMO_MODE: 'true', LOGIN_RATE_MAX: '100', PORT: String(PORT), HOST: '127.0.0.1', DATABASE_PATH: join(dir, 'e2e.db'), LOG_LEVEL: 'warn' },
   stdio: ['ignore', 'inherit', 'inherit'],
 });
 
@@ -41,7 +41,7 @@ try {
   const newPage = async (w = 1280, h = 900) => {
     const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
     const page = await ctx.newPage();
-    page.on('console', (m) => { if (m.type() === 'error' && !(expect401 && /401/.test(m.text()))) problems.push(`console: ${m.text()}`); });
+    page.on('console', (m) => { if (m.type() === 'error' && !(expect401 && /40[13]/.test(m.text()))) problems.push(`console: ${m.text()}`); });
     page.on('pageerror', (e) => problems.push(`pageerror: ${e.message}`));
     page.on('response', (r) => { if (r.status() >= 500) problems.push(`HTTP ${r.status()} ${r.url()}`); });
     return page;
@@ -213,6 +213,47 @@ try {
   await cp.reload(); await cp.waitForSelector('text=answered by the centre');
   check(true, 'the candidate then sees the request as answered');
   expect401 = false;
+
+  // ---------------- Independent scoring: assign two, score both, compare
+  await mgr.goto(`${BASE}/sessions/S-0419`);
+  await mgr.getByLabel('Assessor S-01').check(); await mgr.getByLabel('Assessor S-02').check();
+  await mgr.click('button:text-is("Assign")');
+  await mgr.waitForSelector('text=Withdraw');
+  check(true, 'manager assigns two assessors');
+  const open = async (user) => {
+    const page = await newPage(); await page.goto(`${BASE}/login`);
+    await page.fill('#u', user); await page.fill('#p', PASSWORD); await page.click('button.pri');
+    await page.waitForURL(/\/assessments$/);
+    await page.click('a:has-text("S-0419")');
+    await page.waitForSelector('text=Your score sheet');
+    return page;
+  };
+  const one = await open('assessor1');
+  const seen = await one.innerText('main');
+  check(!/Dawit|K-02|Pilot yard|\b61\b/.test(seen), 'assessor sees neither the candidate nor the system score');
+  await one.selectOption('select[aria-label="Rule"]', 'SLOPE_ROLLBACK');
+  await one.click('button:has-text("Add at")');
+  check((await one.getByTestId('entry').count()) === 1, 'a deduction cites the current time');
+  await one.click('button:text-is("Save draft")'); await one.waitForSelector('text=All changes saved');
+  await one.reload(); await one.waitForSelector('[data-testid=entry]');
+  check(true, 'the draft survives a reload');
+  expect401 = true; // a 403 is expected below
+  const early = await one.evaluate(async () => (await fetch('/api/sessions/S-0419/comparison')).status);
+  check(early === 403, 'no comparison before submitting');
+  expect401 = false;
+  one.once('dialog', (d) => d.accept()); await one.click('button:text-is("Submit and lock")');
+  await one.waitForSelector('text=It can no longer change');
+  await one.click('a:has-text("Compare with the system")');
+  await one.waitForSelector('table[aria-label="Comparison"]');
+  check(/Not submitted/i.test(await one.innerText('table')), 'the other assessment reads Not submitted, not zero');
+  const two = await open('assessor2');
+  two.once('dialog', (d) => d.accept()); await two.click('button:text-is("Submit and lock")');
+  await two.waitForSelector('text=It can no longer change');
+  await mgr.goto(`${BASE}/sessions/S-0419/comparison`);
+  await mgr.waitForSelector('text=Assessor S-02');
+  const table = await mgr.innerText('table');
+  check(/97\/100/.test(table) && /100\/100/.test(table) && /61\/100/.test(table), 'comparison shows the system beside both assessors');
+  await shot(mgr, '14-comparison');
 
   // Narrow phone width: no horizontal scroll on any main view.
   const m = await newPage(400, 800);

@@ -10,10 +10,12 @@ import { t, type StringKey } from '../design/strings';
 import { useOnline } from '../design/useOnline';
 import { ROLE_LABEL } from '../format';
 
+const STAFF = ['manager', 'auditor', 'reviewer', 'second_reviewer'];
 const SECTIONS: { href: string; label: StringKey; icon: IconName; roles?: string[] }[] = [
-  { href: '/sessions', label: 'navSessions', icon: 'list' },
+  { href: '/assessments', label: 'navAssessments', icon: 'list', roles: ['assessor'] },
+  { href: '/sessions', label: 'navSessions', icon: 'list', roles: STAFF },
   { href: '/live', label: 'navLive', icon: 'video', roles: ['manager', 'auditor'] },
-  { href: '/appeals', label: 'navAppeals', icon: 'layers' },
+  { href: '/appeals', label: 'navAppeals', icon: 'layers', roles: STAFF },
   { href: '/oversight', label: 'navOversight', icon: 'chart', roles: ['manager', 'auditor'] },
   { href: '/devices', label: 'navDevices', icon: 'device', roles: ['manager', 'auditor'] },
   { href: '/requests', label: 'navRequests', icon: 'chat', roles: ['manager', 'auditor'] },

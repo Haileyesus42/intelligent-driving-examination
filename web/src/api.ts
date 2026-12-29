@@ -1,5 +1,5 @@
 import type { AppealAction } from '@fetena/shared';
-import type { CandidateAccessStatus, CandidateReport, CandidateRequestRow, AppealDetail, Device, AppealListItem, AuditEvent, AuditVerification, Oversight, SessionDetail, SessionSummary, Track, User } from './types';
+import type { AssessmentEntry, AssessmentRow, AssessmentWork, Comparison, CandidateAccessStatus, CandidateReport, CandidateRequestRow, AppealDetail, Device, AppealListItem, AuditEvent, AuditVerification, Oversight, SessionDetail, SessionSummary, Track, User } from './types';
 
 export class ApiError extends Error {
   constructor(public status: number, public code: string, message: string) {
@@ -25,6 +25,14 @@ export const api = {
   me: () => call<{ user: User | null }>('GET', '/api/auth/me'),
   login: (username: string, password: string) => call<{ user: User }>('POST', '/api/auth/login', { username, password }),
   logout: () => call<{ ok: boolean }>('POST', '/api/auth/logout'),
+  assessors: () => call<{ users: { id: string; name: string }[] }>('GET', '/api/users?role=assessor'),
+  assign: (sessionId: string, assessorIds: string[]) => call<{ assessments: { id: string }[] }>('POST', `/api/sessions/${sessionId}/assessments`, { assessorIds }),
+  assessments: () => call<{ assessments: AssessmentRow[] }>('GET', '/api/assessments'),
+  assessment: (id: string) => call<AssessmentWork>('GET', `/api/assessments/${id}`),
+  saveDraft: (id: string, body: { revision: number; entries: AssessmentEntry[]; note: string }) => call<{ revision: number }>('PUT', `/api/assessments/${id}/draft`, body),
+  submitAssessment: (id: string, revision: number) => call<{ total: number; passed: boolean }>('POST', `/api/assessments/${id}/submit`, { revision }),
+  voidAssessment: (id: string, reason: string) => call<{ status: string }>('POST', `/api/assessments/${id}/void`, { reason }),
+  comparison: (sessionId: string) => call<Comparison>('GET', `/api/sessions/${sessionId}/comparison`),
   sessions: () => call<{ sessions: SessionSummary[] }>('GET', '/api/sessions'),
   session: (id: string) => call<SessionDetail>('GET', `/api/sessions/${id}`),
   track: (id: string) => call<Track>('GET', `/api/tracks/${id}`),

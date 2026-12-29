@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { api } from '../api';
 import { useAuth } from '../auth';
+import { AssessmentPanel } from '../components/AssessmentPanel';
 import { ResultBadge } from '../components/Badges';
 import { CandidateAccessCard } from '../components/CandidateAccess';
 import { Load } from '../components/Load';
@@ -39,6 +40,7 @@ function SessionView({ d, track }: { d: SessionDetail; track: Track | null }) {
       {!d.telemetry || !d.observations || !track || !d.result
         ? <StateView state="partial" title={t(s.state === 'invalid' ? 'invalidTitle' : 'scoringTitle')} detail={s.state === 'invalid' ? s.stateNote ?? t('invalidBody') : t('scoringBody')} />
         : <Evidence d={d} track={track} />}
+      {(user?.role === 'manager' || user?.role === 'auditor') && d.result && <AssessmentPanel sessionId={s.id} />}
       {user?.role === 'manager' && s.state !== 'scoring' && <CandidateAccessCard sessionId={s.id} />}
     </div>
   );

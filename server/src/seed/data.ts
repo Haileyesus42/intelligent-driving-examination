@@ -23,6 +23,8 @@ export const USERS = [
   { id: 'u-f02', username: 'f02', name: 'Second reviewer F-02', role: 'second_reviewer' },
   { id: 'u-f03', username: 'f03', name: 'Second reviewer F-03', role: 'second_reviewer' },
   { id: 'u-a01', username: 'auditor', name: 'Auditor A-01', role: 'auditor' },
+  { id: 'u-s01', username: 'assessor1', name: 'Assessor S-01', role: 'assessor' },
+  { id: 'u-s02', username: 'assessor2', name: 'Assessor S-02', role: 'assessor' },
 ] as const;
 
 type Template = Omit<Fault, 'id' | 'status'>;
@@ -117,3 +119,5 @@ export const OVERSIGHT = {
 
 /** Rule catalogue: points, severity, domain and advice belong to the server's rules, never to the device. */
 export const CATALOGUE: Record<string, Template> = Object.fromEntries(Object.values(T).map((t) => [t.ruleId, t]));
+
+export const RULE_ITEMS = Object.values(T).map(({ ruleId, title, domain, severity, points, limit }) => ({ ruleId, title, domain, severity, points, limit }));

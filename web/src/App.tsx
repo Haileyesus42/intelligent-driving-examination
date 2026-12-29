@@ -7,7 +7,9 @@ import { StateView } from './design/primitives';
 import { t } from './design/strings';
 import { useLoad } from './hooks';
 import { AppealPage, AppealsPage } from './pages/Appeals';
+import { AssessmentPage, AssessmentsPage } from './pages/Assessments';
 import { AuditPage } from './pages/Audit';
+import { ComparisonPage } from './pages/Comparison';
 import { CandidatePage } from './pages/Candidate';
 import { RequestsPage } from './pages/Requests';
 import { DevicesPage } from './pages/Devices';
@@ -32,11 +34,14 @@ function DevRoute({ children }: { children: React.ReactNode }) {
 
 function RequireRole({ roles, children }: { roles: string[]; children: React.ReactNode }) {
   const { user } = useAuth();
+  if (user?.role === 'assessor' && !roles.includes('assessor')) return <Navigate to="/assessments" replace />;
   if (user && !roles.includes(user.role)) {
     return <div className="stack-v"><StateView state="denied" detail={t('noAccessRole')} /><Link to="/sessions">{t('backToSessions')}</Link></div>;
   }
   return <>{children}</>;
 }
+
+const STAFF = ['manager', 'auditor', 'reviewer', 'second_reviewer'];
 
 export function App() {
   const { ready } = useAuth();
@@ -50,11 +55,14 @@ export function App() {
       <Route path="/candidate" element={<CandidatePage />} />
       <Route path="/sessions/:id/report" element={<ReportPage />} />
       <Route element={<Shell />}>
-        <Route path="/sessions" element={<SessionsPage />} />
+        <Route path="/sessions" element={<RequireRole roles={STAFF}><SessionsPage /></RequireRole>} />
         <Route path="/live" element={<RequireRole roles={['manager', 'auditor']}><LivePage /></RequireRole>} />
-        <Route path="/sessions/:id" element={<ReplayPage />} />
-        <Route path="/appeals" element={<AppealsPage />} />
-        <Route path="/appeals/:id" element={<AppealPage />} />
+        <Route path="/sessions/:id" element={<RequireRole roles={STAFF}><ReplayPage /></RequireRole>} />
+        <Route path="/appeals" element={<RequireRole roles={STAFF}><AppealsPage /></RequireRole>} />
+        <Route path="/appeals/:id" element={<RequireRole roles={STAFF}><AppealPage /></RequireRole>} />
+        <Route path="/assessments" element={<RequireRole roles={['assessor']}><AssessmentsPage /></RequireRole>} />
+        <Route path="/assessments/:id" element={<RequireRole roles={['assessor']}><AssessmentPage /></RequireRole>} />
+        <Route path="/sessions/:id/comparison" element={<RequireRole roles={['manager', 'auditor', 'assessor']}><ComparisonPage /></RequireRole>} />
         <Route path="/oversight" element={<RequireRole roles={['manager', 'auditor']}><OversightPage /></RequireRole>} />
         <Route path="/devices" element={<RequireRole roles={['manager', 'auditor']}><DevicesPage /></RequireRole>} />
         <Route path="/requests" element={<RequireRole roles={['manager', 'auditor']}><RequestsPage /></RequireRole>} />

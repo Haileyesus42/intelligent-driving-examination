@@ -10,8 +10,6 @@ import { Button, StatusBadge } from '../design/primitives';
 import { useOnline } from '../design/useOnline';
 import { ControlRoom } from './ControlRoom';
 import { Live } from './Live';
-import { SessionsPage } from '../pages/Sessions';
-import { Workspace } from './Workspace';
 
 /** Layout proposal for the new screens. Reads the real API; current pages are untouched. */
 export default function Preview() {
@@ -25,7 +23,6 @@ export default function Preview() {
   const item = (label: string, href: string, icon: NavItem['icon']): NavItem => ({ label, href, icon, current: at(href) });
   const nav = [
     item('Control room', '/preview', 'info'),
-    item('Sessions', '/preview/sessions', 'neutral'),
     ...(oversee ? [item('Live', '/preview/live', 'video')] : []),
   ];
   return (
@@ -44,10 +41,6 @@ export default function Preview() {
         <main>
           <Routes>
             <Route index element={<ControlRoom oversee={oversee} />} />
-            <Route path="sessions" element={<SessionsPage base="/preview/sessions" />} />
-            <Route path="sessions/:id" element={<Workspace tab="evidence" />} />
-            <Route path="sessions/:id/scoring" element={<Workspace tab="scoring" />} />
-            <Route path="sessions/:id/comparison" element={<Workspace tab="comparison" />} />
             {oversee && <Route path="live" element={<Live />} />}
             <Route path="*" element={<Navigate to="/preview" replace />} />
           </Routes>

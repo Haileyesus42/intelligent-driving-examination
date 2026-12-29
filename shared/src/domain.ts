@@ -1,6 +1,6 @@
 /** Domain types shared by the API server and the web app. */
 
-export const ROLES = ['manager', 'reviewer', 'second_reviewer', 'auditor'] as const;
+export const ROLES = ['manager', 'reviewer', 'second_reviewer', 'auditor', 'assessor'] as const;
 export type Role = (typeof ROLES)[number];
 
 export type Severity = 'minor' | 'serious' | 'critical';
@@ -14,6 +14,16 @@ export interface Domain {
   max: number;
 }
 
+/** One thing an assessor can deduct for. Points and severity come from here, never from the client. */
+export interface RuleItem {
+  ruleId: string;
+  title: string;
+  domain: string;
+  severity: Severity;
+  points: number;
+  limit: string;
+}
+
 export interface RuleSet {
   id: string;
   version: string;
@@ -21,6 +31,7 @@ export interface RuleSet {
   /** A confirmed fault of one of these severities fails the test regardless of points. */
   failOn: Severity[];
   domains: Domain[];
+  items?: RuleItem[];
 }
 
 /** One measurement behind a fault, e.g. RTK GPS says 18 cm, right camera says 16 cm. */

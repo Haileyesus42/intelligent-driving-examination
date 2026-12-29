@@ -40,6 +40,21 @@ const en = {
   faults: 'Faults', faultsMeta: '{n} detected · pass mark {p}', noFaults: 'No faults.', removedAuto: 'Removed by re-analysis', removedOverride: 'Removed by two reviewers', underAppeal: 'Under appeal',
   evidenceFor: 'Evidence for fault {n}', chooseFault: 'Choose a fault, or press ] for the next one.', source: 'Source', value: 'Value', quality: 'Quality', used: 'Used', yes: 'Yes', no: 'No',
   competency: 'Competency',
+
+  // assessments
+  navAssessments: 'My assessments', assessmentsIntro: 'Score each session on your own. You see the system result only after you submit.',
+  noAssessments: 'Nothing is assigned to you.', colAssigned: 'Assigned', colStatus: 'Status', colAssessor: 'Assessor',
+  draft: 'Draft', submitted: 'Submitted', voided: 'Withdrawn',
+  dryRun: 'Dry run',
+  noVideoScoring: 'There is no video. You cannot judge mirror checks, signals or anything seen by camera. These results do not validate the system.',
+  scoreSheet: 'Your score sheet', rule: 'Rule', chooseRule: 'Choose a rule', cite: 'Add at {time}', noDeductions: 'No deductions yet. Play to the moment, choose a rule and add it.',
+  note: 'Note', overallNote: 'Overall note', remove: 'Remove', save: 'Save draft', saved: 'All changes saved', unsaved: 'Unsaved changes',
+  submitLock: 'Submit and lock', submitConfirm: 'Submit {n} deductions? You cannot change them afterwards.', lockedNote: 'Submitted. It can no longer change.',
+  compare: 'Compare with the system', reload: 'Reload', deducted: '{n} points deducted',
+  assessmentsPanel: 'Independent assessment', assign: 'Assign', noneAssigned: 'No one is assigned.', withdraw: 'Withdraw', withdrawReason: 'Reason for withdrawing (at least 10 characters)',
+  openComparison: 'Open comparison',
+  comparison: 'Comparison', system: 'System', total: 'Total', disagreements: 'Disagreements only', noDifferences: 'No differences to show.',
+  advisory: 'Assessments are advisory. They do not change faults, the score, appeals or the candidate report.',
 } as const;
 export type StringKey = keyof typeof en;
 export const t = (key: StringKey, vars: Record<string, string | number> = {}): string =>

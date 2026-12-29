@@ -8,6 +8,6 @@ export const STAGE_LABEL: Record<string, string> = {
   review: 'Awaiting review', challenged: 'AI has objected', escalated: 'Awaiting second reviewer',
   upheld: 'Fault upheld', rejected: 'Override rejected', approved: 'Fault removed',
 };
-export const ROLE_LABEL: Record<string, string> = { manager: 'Centre manager', reviewer: 'Reviewer', second_reviewer: 'Second reviewer', auditor: 'Auditor' };
+export const ROLE_LABEL: Record<string, string> = { manager: 'Centre manager', reviewer: 'Reviewer', second_reviewer: 'Second reviewer', auditor: 'Auditor', assessor: 'Assessor' };
 /** Fault colour class: removed faults look grey, otherwise by severity. */
 export const faultClass = (f: { status: string; severity: string }): string => (f.status !== 'confirmed' ? 'off' : f.severity === 'minor' ? 'minor' : 'serious');

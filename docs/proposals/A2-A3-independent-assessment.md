@@ -1,6 +1,6 @@
 # API proposal A2 + A3: independent scoring and comparison
 
-Status: **proposal, awaiting approval. Nothing here is built.**
+Status: **approved and built**, with the four suggested decisions. Differences from the text below: `/api/tracks/:id` (yard geometry, no personal data) is open to assessors, and assessor columns are ordered by name.
 
 ## 1. What it does
 

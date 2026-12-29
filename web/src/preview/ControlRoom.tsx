@@ -14,7 +14,7 @@ interface Action { key: string; tone: Tone; kind: string; text: string; to?: str
 function actions(sessions: SessionSummary[], appeals: AppealListItem[], devices: Device[]): Action[] {
   return [
     ...appeals.filter((a) => isOpenStage(a.stage)).map((a) => ({ key: a.id, tone: 'warn' as const, kind: 'Appeal', text: `${a.session.id} · ${STAGE_LABEL[a.stage]}`, to: `/appeals/${a.id}` })),
-    ...sessions.filter((s) => s.state === 'invalid' || s.state === 'scoring').map((s) => ({ key: s.id, tone: s.state === 'invalid' ? ('crit' as const) : ('info' as const), kind: s.state === 'invalid' ? 'Invalid' : 'Scoring', text: `${s.id} · ${s.stateNote ?? s.kit}`, to: `/preview/sessions/${s.id}` })),
+    ...sessions.filter((s) => s.state === 'invalid' || s.state === 'scoring').map((s) => ({ key: s.id, tone: s.state === 'invalid' ? ('crit' as const) : ('info' as const), kind: s.state === 'invalid' ? 'Invalid' : 'Scoring', text: `${s.id} · ${s.stateNote ?? s.kit}`, to: `/sessions/${s.id}` })),
     ...devices.filter((d) => d.status === 'active' && (!d.health || d.health.camerasUp < d.health.camerasTotal || d.health.queued > 0))
       .map((d) => ({ key: d.id, tone: 'warn' as const, kind: 'Kit', text: `${d.kit} · ${!d.health ? 'no health report' : d.health.camerasUp < d.health.camerasTotal ? `${d.health.camerasUp}/${d.health.camerasTotal} cameras` : `${d.health.queued} waiting to upload`}` })),
   ];
@@ -42,7 +42,7 @@ export function ControlRoom({ oversee }: { oversee: boolean }) {
                 </ul>
               )}
             </Panel>
-            <Panel title="Recent sessions" flush actions={<Link to="/preview/sessions">All sessions</Link>}><SessionTable base="/preview/sessions" brief rows={sessions.slice(0, 12)} /></Panel>
+            <Panel title="Recent sessions" flush actions={<Link to="/sessions">All sessions</Link>}><SessionTable brief rows={sessions.slice(0, 12)} /></Panel>
             <div className="stack-v">
               <Panel title="Live now"><CapabilityNotice feature="Live sessions" why="The server does not receive the state of a test in progress." /></Panel>
               {oversee && (

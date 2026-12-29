@@ -1,5 +1,11 @@
 /** Ordered, append-only schema migrations. Never edit one that has shipped; add a new one. */
-export const migrations: { id: number; name: string; sql: string }[] = [
+export const migrations: {
+  id: number;
+  name: string;
+  sql: string;
+  /** Rebuilds a table other tables point at: foreign keys are off while it runs and checked before it commits. */
+  rebuild?: boolean;
+}[] = [
   {
     id: 1,
     name: 'initial schema',
@@ -180,6 +186,70 @@ CREATE TABLE candidate_requests (
   handled_at TEXT,
   handled_note TEXT
 );
+`,
+  },
+  {
+    id: 5,
+    name: 'independent assessments',
+    rebuild: true,
+    sql: `
+CREATE TABLE users_new (
+  id TEXT PRIMARY KEY,
+  username TEXT NOT NULL UNIQUE,
+  display_name TEXT NOT NULL,
+  role TEXT NOT NULL CHECK (role IN ('manager','reviewer','second_reviewer','auditor','assessor')),
+  password_hash TEXT NOT NULL,
+  created_at TEXT NOT NULL
+);
+INSERT INTO users_new SELECT id, username, display_name, role, password_hash, created_at FROM users;
+DROP TABLE users;
+ALTER TABLE users_new RENAME TO users;
+
+-- The scoreable rules become part of the versioned rule set.
+UPDATE rule_sets SET body = json_set(body, '$.items', json('[{"ruleId":"SLOPE_ROLLBACK","title":"Rolled back on the slope start","domain":"control","severity":"minor","points":3,"limit":"limit 30 cm"},{"ruleId":"STALL","title":"Stalled the engine","domain":"control","severity":"minor","points":3,"limit":"no stall allowed"},{"ruleId":"YARD_SPEED","title":"Too fast on the straight","domain":"speed","severity":"minor","points":3,"limit":"yard limit 20 km/h"},{"ruleId":"HARSH_BRAKE","title":"Harsh braking","domain":"speed","severity":"minor","points":4,"limit":"limit 0.30 g"},{"ruleId":"BAY_CORRECTIONS","title":"Too many corrections in the bay","domain":"position","severity":"minor","points":4,"limit":"limit 3"},{"ruleId":"SCURVE_BOUNDARY","title":"Right rear wheel crossed the S-curve boundary","domain":"position","severity":"serious","points":10,"limit":"tolerance 0 cm"},{"ruleId":"KERB_DISTANCE","title":"Parked too far from the kerb","domain":"position","severity":"minor","points":2,"limit":"limit 40 cm"},{"ruleId":"MOVE_OFF_MIRROR","title":"Moved off without a mirror check","domain":"observe","severity":"serious","points":10,"limit":"check required"},{"ruleId":"SIGNAL_LATE","title":"Signalled too late before turning","domain":"rules","severity":"minor","points":2,"limit":"at least 3 s"}]'))
+WHERE id = 'ET-PRACTICAL-B' AND version = '2027.1' AND json_extract(body, '$.items') IS NULL;
+
+CREATE TABLE assessments (
+  id TEXT PRIMARY KEY,
+  session_id TEXT NOT NULL REFERENCES sessions (id),
+  assessor_id TEXT NOT NULL REFERENCES users (id),
+  status TEXT NOT NULL CHECK (status IN ('draft','submitted','voided')),
+  revision INTEGER NOT NULL DEFAULT 0,
+  note TEXT NOT NULL DEFAULT '',
+  assigned_by TEXT NOT NULL REFERENCES users (id),
+  assigned_at TEXT NOT NULL,
+  submitted_at TEXT,
+  total INTEGER,
+  passed INTEGER,
+  voided_by TEXT REFERENCES users (id),
+  voided_at TEXT,
+  void_reason TEXT
+);
+CREATE UNIQUE INDEX idx_assessments_live ON assessments (session_id, assessor_id) WHERE status <> 'voided';
+CREATE TABLE assessment_entries (
+  assessment_id TEXT NOT NULL REFERENCES assessments (id),
+  n INTEGER NOT NULL,
+  rule_id TEXT NOT NULL,
+  time_sec REAL NOT NULL,
+  note TEXT NOT NULL,
+  points INTEGER,
+  domain TEXT,
+  severity TEXT,
+  PRIMARY KEY (assessment_id, n)
+);
+CREATE TRIGGER assessment_locked_update BEFORE UPDATE ON assessments WHEN OLD.status = 'submitted'
+BEGIN SELECT RAISE(ABORT, 'submitted assessment is locked'); END;
+CREATE TRIGGER assessment_locked_delete BEFORE DELETE ON assessments WHEN OLD.status = 'submitted'
+BEGIN SELECT RAISE(ABORT, 'submitted assessment is locked'); END;
+CREATE TRIGGER entry_locked_insert BEFORE INSERT ON assessment_entries
+WHEN (SELECT status FROM assessments WHERE id = NEW.assessment_id) = 'submitted'
+BEGIN SELECT RAISE(ABORT, 'submitted assessment is locked'); END;
+CREATE TRIGGER entry_locked_update BEFORE UPDATE ON assessment_entries
+WHEN (SELECT status FROM assessments WHERE id = OLD.assessment_id) = 'submitted'
+BEGIN SELECT RAISE(ABORT, 'submitted assessment is locked'); END;
+CREATE TRIGGER entry_locked_delete BEFORE DELETE ON assessment_entries
+WHEN (SELECT status FROM assessments WHERE id = OLD.assessment_id) = 'submitted'
+BEGIN SELECT RAISE(ABORT, 'submitted assessment is locked'); END;
 `,
   },
 ];

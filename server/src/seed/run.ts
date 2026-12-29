@@ -4,7 +4,7 @@ import { appendAudit } from '../audit.js';
 import { loadConfig } from '../config.js';
 import { openDb, type DB } from '../db.js';
 import { hashPassword } from '../password.js';
-import { APPEAL, DEMO_PASSWORD, GAZE, IDENTITY, OVERSIGHT, PHASES, POSITIVES, REANALYSIS_NOTE, RULE_SET, SESSIONS, T, USERS } from './data.js';
+import { APPEAL, DEMO_PASSWORD, GAZE, IDENTITY, OVERSIGHT, PHASES, POSITIVES, REANALYSIS_NOTE, RULE_SET, SESSIONS, T, USERS, RULE_ITEMS } from './data.js';
 import { buildTelemetry, buildTrack } from './track.js';
 
 const ADDIS_UTC_OFFSET_H = 3;
@@ -31,7 +31,7 @@ export function seedDatabase(db: DB): void {
     const insUser = db.prepare('INSERT INTO users (id, username, display_name, role, password_hash, created_at) VALUES (?,?,?,?,?,?)');
     for (const u of USERS) insUser.run(u.id, u.username, u.name, u.role, hashPassword(DEMO_PASSWORD), now);
 
-    db.prepare('INSERT INTO rule_sets (id, version, body) VALUES (?,?,?)').run(RULE_SET.id, RULE_SET.version, JSON.stringify(RULE_SET));
+    db.prepare('INSERT INTO rule_sets (id, version, body) VALUES (?,?,?)').run(RULE_SET.id, RULE_SET.version, JSON.stringify({ ...RULE_SET, items: RULE_ITEMS }));
     db.prepare('INSERT INTO tracks (id, body) VALUES (?,?)').run(track.id, JSON.stringify(track));
     db.prepare('INSERT INTO oversight_snapshots (id, body) VALUES (?,?)').run('pilot-1', JSON.stringify(OVERSIGHT));
 

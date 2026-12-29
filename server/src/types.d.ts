@@ -16,6 +16,7 @@ declare module 'fastify' {
     db: DB;
     cfg: Config;
     rulePack: { key: import('node:crypto').KeyObject; publicKeyPem: string };
+    routeList: { method: string; url: string }[];
     authenticate: (req: FastifyRequest, reply: FastifyReply) => Promise<void>;
     requireRole: (...roles: Role[]) => (req: FastifyRequest, reply: FastifyReply) => Promise<void>;
   }

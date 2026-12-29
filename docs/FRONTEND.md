@@ -5,6 +5,8 @@
 - **Sessions** (`web/src/pages/Sessions.tsx`): sortable, filterable table; rows stack on phones; arrow keys and Enter.
 - **Evidence view** (`web/src/pages/Replay.tsx`): one master clock drives the map or driver view, timeline, events, vehicle data.
 
+- **Independent assessment:** assessors get *My assessments* and a score sheet; managers assign on the session page; comparison at `/sessions/:id/comparison`.
+
 Appeals, Oversight, Devices, Requests, Audit, Live and Report keep their old page design inside the new shell.
 
 ## Design system
@@ -15,5 +17,5 @@ Appeals, Oversight, Devices, Requests, Audit, Live and Report keep their old pag
 Space or K: play or pause. `,` `.`: one frame. Arrows: 5 seconds. `[` `]`: previous or next event. `-` `+`: speed. L: loop the selected event.
 
 ## Not available yet
-Video playback and clips, live state and streams, independent scoring, comparison, adjudication, administration.
+Video playback and clips, live state and streams, adjudication, administration.
 The camera tiles say so; they never show a playing or live state.
