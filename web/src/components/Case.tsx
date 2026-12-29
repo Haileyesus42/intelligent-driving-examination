@@ -113,7 +113,7 @@ export function SessionCase({ d, track, head, decision, initialFault = null, zoo
           <div className="fx-row mono muted"><span>{timecode(clock.time)}</span><span>{phase}</span></div>
           {view === 'map'
             ? <YardMap track={track} samples={tel.samples} dt={tel.dt} t={clock.time} faults={d.faults} selectedId={clock.selected} onPin={(f) => choose(f.id)}
-                focus={zoom && where ? { x: where[1]!, y: where[2]! } : undefined} />
+                slim={zoom} focus={zoom && where ? { x: where[1]!, y: where[2]! } : undefined} />
             : <Cabin gaze={gazeNow} />}
           <PlayerControls clock={clock} />
           <EventTimeline clock={clock} events={events} phases={obs.phases} lanes={lanes} />

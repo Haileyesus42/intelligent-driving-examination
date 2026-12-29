@@ -126,3 +126,8 @@
   .fx .case-events .list{display:block}.fx .case-events .list li{display:block}}
 .fx .figure.yard{max-width:520px;margin:0 auto;display:block}
 @media(max-width:700px){.fx.app-full .shell .rail{flex-wrap:wrap;overflow-x:visible}}
+.fx .confirm{border:1px solid var(--fx-warn);border-radius:var(--fx-r2);padding:var(--fx-s3)}
+.fx .case textarea{width:100%}.fx .case-decision .fx-input,.fx .case-events .fx-input{width:100%}.fx .case input[type=checkbox]{width:auto}
+.fx .history{list-style:none;margin:0;padding:0;display:grid;gap:var(--fx-s2)}
+.fx .history li{display:grid}
+.fx .quote{margin:0 0 var(--fx-s2)}

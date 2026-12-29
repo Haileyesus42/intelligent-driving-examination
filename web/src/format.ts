@@ -10,7 +10,7 @@ export const dateTimeOf = (iso: string): string => new Date(iso).toLocaleString(
 export const STATE_LABEL: Record<string, string> = { pass: 'Pass', fail: 'Fail', scoring: 'Scoring', invalid: 'Invalid' };
 export const STATE_CLASS: Record<string, string> = { pass: 'ok', fail: 'bad', scoring: 'warn', invalid: 'neu' };
 export const STAGE_LABEL: Record<string, string> = {
-  review: 'Awaiting review', challenged: 'AI has objected', escalated: 'Awaiting second reviewer',
+  review: 'Awaiting review', challenged: 'Challenged', escalated: 'Awaiting second reviewer',
   upheld: 'Fault upheld', rejected: 'Override rejected', approved: 'Fault removed',
 };
 export const ROLE_LABEL: Record<string, string> = { manager: 'Centre manager', reviewer: 'Reviewer', second_reviewer: 'Second reviewer', auditor: 'Auditor', assessor: 'Assessor' };

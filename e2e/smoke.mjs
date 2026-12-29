@@ -130,13 +130,18 @@ try {
   check((await r.locator('tbody').innerText()).includes('Hidden'), 'reviewer cannot see the candidate name');
   await r.goto(`${BASE}/appeals/A-0093`);
   await r.waitForSelector('#ct');
+  check(await r.locator('.map-svg.zoomed').count() === 1 && (await r.getByTestId('fault').count()) > 0, 'the appeal opens on the disputed fault with its replay');
   await r.fill('#ct', 'Right camera, 4:11');
   await r.fill('#tx', 'The wheel appears inside the line on the right camera.');
   await r.click('button:has-text("Propose override")');
+  await r.waitForSelector('text=the score would go from 78 to 88');
+  check(await r.locator('.msg.ai').count() === 0, 'nothing is sent before the decision is confirmed');
+  await r.click('button:text-is("Confirm")');
   await r.waitForSelector('.msg.ai');
   check(true, 'AI objection appears after an override is proposed');
   await shot(r, '06-appeal-challenged');
   await r.click('button:has-text("Escalate")');
+  await r.click('button:text-is("Confirm")');
   await r.waitForSelector('text=Waiting for the second reviewer');
   check(true, 'override escalates and is not yet in effect');
 
@@ -145,6 +150,8 @@ try {
   await login(f, 'f02');
   await f.goto(`${BASE}/appeals/A-0093`);
   await f.click('button:has-text("Approve override")');
+  await f.waitForSelector('text=The score changes from 78 to 88');
+  await f.click('button:text-is("Confirm")');
   await f.waitForSelector('text=Approved. The fault was removed');
   check(true, 'second reviewer approves');
 

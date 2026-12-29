@@ -17,10 +17,12 @@ interface Props {
   /** Zoom on a point (used for the evidence stills in the report). */
   focus?: { x: number; y: number };
   label?: string;
+  /** Small fault pins and no halo, so a zoomed view does not cover the boundary being judged. */
+  slim?: boolean;
 }
 
 /** The surveyed yard drawn from API data: roads, markings, cones, the drive so far, the car and fault pins. */
-export function YardMap({ track, samples, dt, t, faults = [], selectedId, onPin, focus, label }: Props) {
+export function YardMap({ track, samples, dt, t, faults = [], selectedId, onPin, focus, label, slim }: Props) {
   const live = t !== undefined;
   const cur = live ? sampleAt(samples, dt, t) : null;
   const trailEnd = live ? Math.round(t / dt) : 0;
@@ -50,7 +52,7 @@ export function YardMap({ track, samples, dt, t, faults = [], selectedId, onPin,
         const p = sampleAt(samples, dt, f.timeSec);
         if (focus && Math.hypot(p[1]! - focus.x, p[2]! - focus.y) > 14) return null;
         return (
-          <g key={f.id} className="pin" transform={`translate(${p[1]} ${p[2]})`}
+          <g key={f.id} className="pin" transform={`translate(${p[1]} ${p[2]})${slim ? ' scale(0.4)' : ''}`}
              onClick={onPin ? () => onPin(f) : undefined} role={onPin ? 'button' : undefined} aria-label={onPin ? `Fault ${f.id}: ${f.title}` : undefined}>
             {selectedId === f.id && <circle r="2.6" fill="none" stroke="var(--coral)" strokeWidth="0.35" />}
             <circle r="1.55" className={`s-${faultClass(f)}`} />
@@ -60,7 +62,7 @@ export function YardMap({ track, samples, dt, t, faults = [], selectedId, onPin,
       })}
       {cur && (
         <g transform={`translate(${cur[1]} ${cur[2]}) rotate(${cur[3]})`}>
-          <circle className="halo" r="3.2" />
+          {!slim && <circle className="halo" r="3.2" />}
           <rect className="car" x="-1.8" y="-0.9" width="3.6" height="1.8" rx="0.5" />
           <rect className="wind" x="0.3" y="-0.65" width="0.8" height="1.3" rx="0.2" />
         </g>
