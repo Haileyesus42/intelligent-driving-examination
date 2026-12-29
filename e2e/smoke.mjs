@@ -164,8 +164,8 @@ try {
   await login(a, 'auditor');
   await a.goto(`${BASE}/audit`);
   await a.click('button:has-text("Verify chain")');
-  await a.waitForSelector('.st.ok');
-  check(/Chain intact/.test(await a.locator('.st.ok').innerText()), 'audit chain verifies');
+  await a.waitForSelector('text=Chain intact');
+  check(/chain intact/i.test(await a.locator('.badge[data-tone=ok]', { hasText: 'Chain intact' }).innerText()), 'audit chain verifies');
   await shot(a, '07-audit');
 
   // A simulated kit registers, uploads a signed session and its video; the UI shows it verified.
@@ -181,7 +181,7 @@ try {
   await shot(p, '09-devices');
   check(true, 'Devices page lists the new kit');
   const row = await p.locator('tr', { hasText: 'K-77' }).innerText();
-  check(/Needs attention/.test(row) && /1 camera\(s\) down/.test(row) && /Low battery \(11\.5 V\)/.test(row) && /5\/6 cameras/.test(row), 'Devices page flags a kit with a camera down and a low battery', row.replace(/\n/g, ' | '));
+  check(/Needs attention/i.test(row) && /1 camera\(s\) down/.test(row) && /Low battery \(11\.5 V\)/.test(row) && /5\/6 cameras/.test(row), 'Devices page flags a kit with a camera down and a low battery', row.replace(/\n/g, ' | '));
 
 
   // ---------------- Candidate portal: release, sign in, read, appeal, request, and what reviewers see

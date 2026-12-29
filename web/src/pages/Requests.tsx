@@ -1,46 +1,59 @@
 import { useState } from 'react';
 import { api } from '../api';
 import { useAuth } from '../auth';
-import { Async, Empty } from '../components/Common';
+import { Load } from '../components/Load';
+import { Button, Panel, StateView, StatusBadge } from '../design/primitives';
+import { t } from '../design/strings';
 import { dateTimeOf } from '../format';
 import { useLoad, useScrollToHash } from '../hooks';
+import type { CandidateRequestRow } from '../types';
 
-const KIND: Record<string, string> = { withdraw_consent: 'Withdraw consent', delete_data: 'Delete recording and data', correct_details: 'Correct details' };
+const KIND = { withdraw_consent: 'kindWithdraw', delete_data: 'kindDelete', correct_details: 'kindCorrect' } as const;
+const kindOf = (kind: string) => (kind in KIND ? t(KIND[kind as keyof typeof KIND]) : kind);
 
 export function RequestsPage() {
   const state = useLoad(() => api.candidateRequests(), []);
   useScrollToHash(!!state.data);
   return (
-    <>
-      <div className="vh"><h1>Candidate requests</h1><p>Candidate data and consent requests. Nothing is deleted automatically.</p></div>
-      <Async state={state}>
-        {({ requests }) => requests.length === 0 ? <Empty title="No requests">Candidates can send requests from their result page.</Empty> : (
-          <div style={{ display: 'grid', gap: 12 }}>{requests.map((r) => <Row key={r.id} r={r} reload={state.reload} />)}</div>
-        )}
-      </Async>
-    </>
+    <div className="stack-v">
+      <div><h1>{t('requestsTitle')}</h1><p className="muted">{t('requestsNote')}</p></div>
+      <Load state={state}>
+        {({ requests }) => requests.length === 0 ? <StateView state="empty" title={t('noRequests')} detail={t('noRequestsWhy')} />
+          : <>{requests.map((r) => <Request key={r.id} r={r} reload={state.reload} />)}</>}
+      </Load>
+    </div>
   );
 }
 
-function Row({ r, reload }: { r: import('../types').CandidateRequestRow; reload: () => void }) {
+function Request({ r, reload }: { r: CandidateRequestRow; reload: () => void }) {
   const { user } = useAuth();
-  const [note, setNote] = useState(''); const [err, setErr] = useState(''); const [busy, setBusy] = useState(false);
-  const close = async () => { setBusy(true); setErr(''); try { await api.closeCandidateRequest(r.id, note); reload(); } catch (e) { setErr(e instanceof Error ? e.message : 'Could not close'); } finally { setBusy(false); } };
+  const [note, setNote] = useState('');
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const open = r.status === 'open';
+  const close = async () => {
+    setBusy(true); setError('');
+    try { await api.closeCandidateRequest(r.id, note); reload(); }
+    catch (e) { setError(e instanceof Error ? e.message : t('errorTitle')); }
+    finally { setBusy(false); }
+  };
   return (
-    <div className="card" id={`r${r.id}`}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
-        <b>{KIND[r.kind] ?? r.kind}</b><span className={`st ${r.status === 'open' ? 'warn' : 'ok'}`}>{r.status === 'open' ? 'Open' : 'Done'}</span>
-      </div>
-      <div className="note">{r.candidateName} · {r.sessionId} · {r.centre} · {dateTimeOf(r.createdAt)}</div>
-      {r.note && <p style={{ marginTop: 8, whiteSpace: 'pre-wrap' }}>{r.note}</p>}
-      {r.status === 'open' && user?.role !== 'manager' ? <p className="note" style={{ marginTop: 8 }}>Only the centre manager can record this.</p> : r.status === 'open' ? (
-        <div className="form" style={{ marginTop: 10 }}>
-          <label htmlFor={`n${r.id}`}>What was done (the candidate is not shown this text yet)</label>
-          <textarea id={`n${r.id}`} value={note} onChange={(e) => setNote(e.target.value)} rows={2} style={{ width: '100%', fontSize: 16, padding: 10, border: '1px solid var(--rule)', borderRadius: 10, background: 'var(--surf)', color: 'var(--ink)' }} />
-          <p className="err" role="alert">{err}</p>
-          <button className="pri" disabled={busy || note.trim().length < 5} onClick={() => void close()}>Record as done</button>
+    <div id={`r${r.id}`}>
+      <Panel title={kindOf(r.kind)} actions={<StatusBadge tone={open ? 'warn' : 'neutral'}>{t(open ? 'open' : 'done')}</StatusBadge>}>
+        <div className="stack-v">
+          <span className="muted">{r.candidateName} · <span className="mono">{r.sessionId}</span> · {r.centre} · {dateTimeOf(r.createdAt)}</span>
+          {r.note && <p className="quote">{r.note}</p>}
+          {!open ? <span className="muted">{t('doneOn', { when: r.handledAt ? dateTimeOf(r.handledAt) : '' })} {r.handledNote}</span>
+            : user?.role !== 'manager' ? <span className="muted">{t('managerOnly')}</span>
+            : (
+              <>
+                <label className="stack-v">{t('whatWasDone')}<textarea rows={2} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} /></label>
+                {error && <span role="alert" style={{ color: 'var(--fx-crit)' }}>{error}</span>}
+                <div className="fx-row"><Button variant="primary" disabled={busy || note.trim().length < 5} onClick={() => void close()}>{t('recordDone')}</Button></div>
+              </>
+            )}
         </div>
-      ) : <p className="note" style={{ marginTop: 8 }}>Done {r.handledAt ? dateTimeOf(r.handledAt) : ''}: {r.handledNote}</p>}
+      </Panel>
     </div>
   );
 }

@@ -11,7 +11,7 @@ export interface Column<T> {
 }
 
 /** Dense, sortable, filterable table. One row is in the tab order; arrows move, Enter opens. */
-export function DataTable<T>({ label, rows, columns, rowKey, onOpen, search, onSearch }: { label: string; rows: readonly T[]; columns: Column<T>[]; rowKey: (r: T) => string; onOpen?: (r: T) => void; search?: string; onSearch?: (q: string) => void }) {
+export function DataTable<T>({ label, rows, columns, rowKey, onOpen, search, onSearch, anchors }: { label: string; rows: readonly T[]; columns: Column<T>[]; rowKey: (r: T) => string; onOpen?: (r: T) => void; search?: string; onSearch?: (q: string) => void; /** Give each row an id, so a link can scroll to it. */ anchors?: boolean }) {
   const [sort, setSort] = useState<{ key: string; dir: SortDir } | null>(null);
   // The page may own the search text, to keep it in the address.
   const [own, setOwn] = useState('');
@@ -46,7 +46,7 @@ export function DataTable<T>({ label, rows, columns, rowKey, onOpen, search, onS
             </thead>
             <tbody>
               {shown.map((r, i) => (
-                <tr key={rowKey(r)} tabIndex={i === at ? 0 : -1} aria-selected={i === at} onClick={() => { setCursor(i); onOpen?.(r); }}
+                <tr key={rowKey(r)} id={anchors ? rowKey(r) : undefined} data-static={onOpen ? undefined : true} tabIndex={i === at ? 0 : -1} aria-selected={i === at} onClick={() => { setCursor(i); onOpen?.(r); }}
                   onKeyDown={(e) => {
                     const to = nextRow(e.key, i, shown.length);
                     if (to !== null) { e.preventDefault(); setCursor(to); (e.currentTarget.parentElement!.children[to] as HTMLElement).focus(); }

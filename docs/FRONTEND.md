@@ -14,7 +14,9 @@
 - **Records:** tests, candidate requests and the audit log.
 - **Live:** a layout template with placeholder figures. No feed is connected and the page says so.
 
-Oversight, Devices, Requests, Audit and Report keep their old page design inside the new shell.
+Oversight, Devices, Requests and the audit log use the same components. The printed candidate report keeps its own layout.
+
+Errors say what to do; unknown addresses and records show "Not found".
 
 ## Design system
 `web/src/design/`: tokens in `tokens.css`, components, and text in `strings.ts` (English only).
