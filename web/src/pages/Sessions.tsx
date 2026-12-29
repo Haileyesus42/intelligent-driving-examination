@@ -1,74 +1,51 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api } from '../api';
-import { Async, Empty } from '../components/Common';
-import { STAGE_LABEL, STATE_CLASS, STATE_LABEL, timeOf } from '../format';
-import { useLoad } from '../hooks';
 import { useAuth } from '../auth';
+import { isOpenStage, ResultBadge } from '../components/Badges';
+import { Load } from '../components/Load';
+import { DataTable, type Column } from '../design/DataTable';
+import { Button, Panel, StatusBadge } from '../design/primitives';
+import { t, type StringKey } from '../design/strings';
+import { STAGE_LABEL, timeOf } from '../format';
+import { useLoad } from '../hooks';
+import type { SessionSummary } from '../types';
 
-const FILTERS = [['all', 'All'], ['pass', 'Pass'], ['fail', 'Fail'], ['appeal', 'Appealed'], ['other', 'Scoring / invalid']] as const;
+const columns = (base: string): Column<SessionSummary>[] => [
+  { key: 'id', label: t('colSession'), value: (s) => s.id, render: (s) => <Link className="mono" tabIndex={-1} to={`${base}/${s.id}`} onClick={(e) => e.stopPropagation()}>{s.id}</Link> },
+  { key: 'time', label: t('colStart'), value: (s) => s.startedAt, render: (s) => <span className="mono">{timeOf(s.startedAt)}</span> },
+  { key: 'who', label: t('colCandidate'), value: (s) => s.candidateName ?? t('hiddenName') },
+  { key: 'cat', label: t('colCategory'), value: (s) => s.category },
+  { key: 'kit', label: t('colKit'), value: (s) => s.kit },
+  { key: 'centre', label: t('colCentre'), value: (s) => s.centre },
+  { key: 'score', label: t('colScore'), value: (s) => s.score, numeric: true },
+  { key: 'result', label: t('colResult'), value: (s) => s.state, render: (s) => <ResultBadge s={s} /> },
+  { key: 'appeal', label: t('colAppeal'), value: (s) => s.appealStage, render: (s) => (s.appealStage ? <StatusBadge tone={isOpenStage(s.appealStage) ? 'warn' : 'neutral'}>{STAGE_LABEL[s.appealStage]}</StatusBadge> : '—') },
+];
+const BRIEF = ['id', 'time', 'kit', 'score', 'result', 'appeal'];
 
-export function SessionsPage() {
-  const { user } = useAuth();
-  const state = useLoad(() => api.sessions(), []);
-  const [filter, setFilter] = useState<(typeof FILTERS)[number][0]>('all');
+export function SessionTable({ rows, brief, base = '/sessions' }: { rows: SessionSummary[]; brief?: boolean; base?: string }) {
   const nav = useNavigate();
-  const blind = user?.role === 'reviewer' || user?.role === 'second_reviewer';
-  return (
-    <>
-      <div className="vh">
-        <h1>Test sessions</h1>
-        <p>{blind ? 'Assigned sessions only. Candidate names hidden.' : 'Select a session to review evidence.'}</p>
-      </div>
-      {!blind && <LiveNowCard />}
-      <Async state={state}>
-        {({ sessions }) => {
-          const rows = sessions.filter((s) => filter === 'all' || (filter === 'appeal' ? !!s.appealId : filter === 'other' ? s.state === 'scoring' || s.state === 'invalid' : s.state === filter));
-          return (
-            <>
-              <div className="flt" role="group" aria-label="Filter sessions">
-                {FILTERS.map(([k, l]) => <button key={k} aria-pressed={filter === k} onClick={() => setFilter(k)}>{l}</button>)}
-              </div>
-              {rows.length === 0 ? <Empty title="No sessions match">Try another filter.</Empty> : (
-                <div className="card sc">
-                  <table className="stack">
-                    <thead><tr><th>ID</th><th>Time</th><th>Candidate</th><th>Category</th><th>Kit</th><th className="r">Score</th><th>Result</th><th>Appeal</th></tr></thead>
-                    <tbody>
-                      {rows.map((s) => (
-                        <tr key={s.id} className="open" onClick={() => nav(`/sessions/${s.id}`)}>
-                          <td data-l="ID"><a href={`/sessions/${s.id}`} onClick={(e) => { e.preventDefault(); e.stopPropagation(); nav(`/sessions/${s.id}`); }}><b>{s.id}</b></a></td>
-                          <td data-l="Time">{timeOf(s.startedAt)}</td>
-                          <td data-l="Candidate">{s.candidateName ?? <span className="note">Hidden (blind review)</span>}</td>
-                          <td data-l="Category">{s.category}</td>
-                          <td data-l="Kit">{s.kit}</td>
-                          <td className="r" data-l="Score">{s.score ?? '—'}</td>
-                          <td data-l="Result"><span className={`st ${STATE_CLASS[s.state]}`}>{STATE_LABEL[s.state]}</span></td>
-                          <td data-l="Appeal">{s.appealStage ? <span className="st warn">{STAGE_LABEL[s.appealStage]}</span> : ''}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </>
-          );
-        }}
-      </Async>
-    </>
-  );
+  const all = columns(base);
+  return <DataTable label={t('allSessions')} rows={rows} columns={brief ? all.filter((c) => BRIEF.includes(c.key)) : all} rowKey={(s) => s.id} onOpen={(s) => nav(`${base}/${s.id}`)} />;
 }
 
+const FILTERS: [string, StringKey][] = [['all', 'filterAll'], ['pass', 'filterPass'], ['fail', 'filterFail'], ['appeal', 'filterAppeal'], ['other', 'filterOther']];
+const inFilter = (s: SessionSummary, f: string): boolean =>
+  f === 'all' || (f === 'appeal' ? !!s.appealId : f === 'other' ? s.state === 'scoring' || s.state === 'invalid' : s.state === f);
 
-function LiveNowCard() {
+export function SessionsPage({ base }: { base?: string }) {
+  const { user } = useAuth();
+  const state = useLoad(() => api.sessions(), []);
+  const [filter, setFilter] = useState('all');
+  const blind = user?.role === 'reviewer' || user?.role === 'second_reviewer';
   return (
-    <Link className="live-card" to="/live" aria-label="Open live bus session">
-      <div className="live-card-main">
-        <span className="live-card-kicker"><i className="live-dot" /> Live now</span>
-        <h2>Bus practical <span style={{ opacity: .64, fontWeight: 600 }}>· S-0423</span></h2>
-        <p>Tsegaye B. · Bus · 6 cameras · Kit K-04</p>
+    <div className="stack-v">
+      <div><h1>{t('sessionsTitle')}</h1><p className="muted">{t(blind ? 'sessionsBlind' : 'sessionsOpen')}</p></div>
+      <div className="fx-row" role="group" aria-label={t('filterGroup')}>
+        {FILTERS.map(([k, label]) => <Button key={k} aria-pressed={filter === k} onClick={() => setFilter(k)}>{t(label)}</Button>)}
       </div>
-      <div className="live-card-count"><span><b>6/6</b>cameras</span></div>
-      <span className="live-card-go">Open monitor →</span>
-    </Link>
+      <Load state={state}>{({ sessions }) => <Panel title={t('allSessions')} flush><SessionTable base={base} rows={sessions.filter((s) => inFilter(s, filter))} /></Panel>}</Load>
+    </div>
   );
 }

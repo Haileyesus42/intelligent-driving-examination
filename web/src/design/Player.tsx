@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { Fragment, useCallback, useEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
 import { adjacentEvent, commandFor, markerRows, RATES, stepRate, timecode, FRAME_SEC } from './logic';
 import { Button, Icon, StatusBadge, type Tone } from './primitives';
 import { t as tr } from './strings';
@@ -6,10 +6,10 @@ import { t as tr } from './strings';
 export interface PlayerEvent { id: number; timeSec: number; title: string; tone: Tone }
 
 /** The master clock. Every synchronised view reads `time`; only this hook moves it. */
-export function useMasterClock(duration: number, events: readonly PlayerEvent[]) {
+export function useMasterClock(duration: number, events: readonly PlayerEvent[], initialRate = 1) {
   const [time, setTime] = useState(0);
   const [playing, setPlaying] = useState(false);
-  const [rate, setRate] = useState(1);
+  const [rate, setRate] = useState(initialRate);
   const [selected, setSelected] = useState<number | null>(null);
   const [loop, setLoop] = useState(false);
   const timeRef = useRef(0);
@@ -77,22 +77,44 @@ export function PlayerControls({ clock }: { clock: Clock }) {
   );
 }
 
-export function EventTimeline({ clock, events, phases }: { clock: Clock; events: readonly PlayerEvent[]; phases: [number, number, string][] }) {
+export function EventTimeline({ clock, events, phases, lanes = [] }: { clock: Clock; events: readonly PlayerEvent[]; phases: [number, number, string][]; lanes?: { label: string; content: ReactNode }[] }) {
+  // Pointer shortcut only; keyboard users have the position slider and the event keys.
+  const seekAt = (e: MouseEvent<HTMLDivElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    clock.setPlaying(false);
+    clock.seek(((e.clientX - r.left) / r.width) * clock.duration);
+  };
   const pct = (s: number) => `${(s / clock.duration) * 100}%`;
-  const rows = markerRows(events.map((e) => e.timeSec), clock.duration * 0.05);
+  // Markers are 24 px wide, so how close two may sit on one row depends on how wide the lane is.
+  const laneRef = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(600);
+  useEffect(() => {
+    const el = laneRef.current;
+    if (!el) return;
+    const seen = new ResizeObserver(() => setWidth(el.clientWidth || 600));
+    seen.observe(el);
+    return () => seen.disconnect();
+  }, []);
+  const rows = markerRows(events.map((e) => e.timeSec), (26 / width) * clock.duration);
   const head = <span className="fx-head" style={{ left: pct(clock.time) }} />;
   return (
     <div className="timeline">
       <span className="muted">Phase</span>
-      <div className="lane">{phases.map(([a, b, name]) => <span key={name} className="phase" style={{ left: pct(a), width: pct(b - a) }}>{name}</span>)}{head}</div>
+      <div className="lane" onClick={seekAt}>{phases.map(([a, b, name]) => <span key={name} className="phase" style={{ left: pct(a), width: pct(b - a) }}>{name}</span>)}{head}</div>
       <span className="muted">Events</span>
-      <div className="lane" style={{ height: 24 * (Math.max(0, ...rows) + 1) }}>
+      <div ref={laneRef} className="lane" style={{ height: 24 * (Math.max(0, ...rows) + 1) }}>
         {events.map((e, i) => (
           <button type="button" key={e.id} className="fx-ev" data-tone={e.tone} style={{ left: pct(e.timeSec), top: 24 * rows[i]! }} aria-pressed={clock.selected === e.id}
             aria-label={`Event ${e.id} at ${timecode(e.timeSec)}: ${e.title}`} onClick={() => clock.select(e)}>{e.id}</button>
         ))}
         {head}
       </div>
+      {lanes.map((l) => (
+        <Fragment key={l.label}>
+          <span className="muted">{l.label}</span>
+          <div className="lane" onClick={seekAt}>{l.content}{head}</div>
+        </Fragment>
+      ))}
       <span className="muted">Position</span>
       <input type="range" min={0} max={clock.duration} step={0.1} value={clock.time} aria-label="Position in the test" aria-valuetext={timecode(clock.time)}
         onChange={(e) => { clock.setPlaying(false); clock.seek(Number(e.target.value)); }} />

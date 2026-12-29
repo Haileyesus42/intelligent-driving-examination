@@ -4,13 +4,13 @@ import { useAuth } from '../auth';
 import { ROLE_LABEL } from '../format';
 import '../design/tokens.css';
 import '../design/components.css';
-import './layout.css';
+import '../design/layout.css';
 import { AppShell, ConnectionState, type NavItem } from '../design/AppShell';
 import { Button, StatusBadge } from '../design/primitives';
 import { useOnline } from '../design/useOnline';
 import { ControlRoom } from './ControlRoom';
 import { Live } from './Live';
-import { Sessions } from './Sessions';
+import { SessionsPage } from '../pages/Sessions';
 import { Workspace } from './Workspace';
 
 /** Layout proposal for the new screens. Reads the real API; current pages are untouched. */
@@ -44,7 +44,7 @@ export default function Preview() {
         <main>
           <Routes>
             <Route index element={<ControlRoom oversee={oversee} />} />
-            <Route path="sessions" element={<Sessions />} />
+            <Route path="sessions" element={<SessionsPage base="/preview/sessions" />} />
             <Route path="sessions/:id" element={<Workspace tab="evidence" />} />
             <Route path="sessions/:id/scoring" element={<Workspace tab="scoring" />} />
             <Route path="sessions/:id/comparison" element={<Workspace tab="comparison" />} />

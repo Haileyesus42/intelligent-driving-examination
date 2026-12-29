@@ -83,3 +83,18 @@
 .fx .swatch i{height:28px;border:1px solid var(--fx-line-strong);border-radius:var(--fx-r1)}
 @media(max-width:1100px){.fx .c8,.fx .c6,.fx .c4{grid-column:span 12}}
 @media(max-width:700px){.fx .shell{grid-template-columns:minmax(0,1fr)}.fx .shell .rail{flex-direction:row;overflow-x:auto;border-right:0}.fx .audit{grid-template-columns:max-content minmax(0,1fr)}}
+
+.fx input.fx-input[type=search]{max-width:100%}
+.fx .lane{cursor:pointer}
+.fx .tick{position:absolute;top:6px;width:2px;height:12px;background:var(--fx-muted)}
+.fx .tick[data-re=true]{background:var(--fx-warn)}
+.fx .mark-dot{position:absolute;top:8px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:var(--fx-ok)}
+.fx .lane svg.speed{position:absolute;inset:0;width:100%;height:100%}
+@media(max-width:600px){
+.fx table.grid-t thead{display:none}
+.fx table.grid-t,.fx table.grid-t tbody{display:block}
+.fx table.grid-t tr{display:grid;padding:var(--fx-s2) 0;border-bottom:1px solid var(--fx-line)}
+.fx table.grid-t td,.fx table.grid-t td.fx-num{display:flex;gap:var(--fx-s3);justify-content:flex-start;align-items:center;height:auto;min-height:24px;border:0;white-space:normal;text-align:left}
+.fx table.grid-t td::before{content:attr(data-l);flex:0 0 84px;color:var(--fx-muted);font-family:var(--fx-font)}
+.fx .shell .status{gap:var(--fx-s2)}
+}

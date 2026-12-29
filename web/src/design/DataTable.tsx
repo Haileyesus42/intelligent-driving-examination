@@ -49,7 +49,7 @@ export function DataTable<T>({ label, rows, columns, rowKey, onOpen }: { label: 
                     if (to !== null) { e.preventDefault(); setCursor(to); (e.currentTarget.parentElement!.children[to] as HTMLElement).focus(); }
                     else if (e.key === 'Enter') onOpen?.(r);
                   }}>
-                  {columns.map((c) => <td key={c.key} className={c.numeric ? 'fx-num' : undefined}>{c.render ? c.render(r) : c.value(r) ?? '—'}</td>)}
+                  {columns.map((c) => <td key={c.key} data-l={c.label} className={c.numeric ? 'fx-num' : undefined}>{c.render ? c.render(r) : c.value(r) ?? '—'}</td>)}
                 </tr>
               ))}
             </tbody>

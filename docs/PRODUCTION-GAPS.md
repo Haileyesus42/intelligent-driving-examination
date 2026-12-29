@@ -39,7 +39,8 @@ Be honest with partners and regulators about this list.
 - **Observability**: metrics, tracing, alerting; log shipping
 - **Docker image and CI**: written but **not run**. The build environment had no Docker daemon, and the CI workflow has not executed on a real runner
 - **Load and security testing**: none done. Commission a penetration test before go-live
-- **Accessibility**: built with labels, focus states and 44 px targets, but not audited with a screen reader
+- **Accessibility**: automated axe checks (WCAG 2.2 AA tags) pass on the signed-in pages at desktop, tablet and phone widths; not audited with a screen reader. Controls are 28 px with a mouse and 44 px with touch
+- **Frontend redesign**: in progress, see FRONTEND.md. The Live page is still entirely scripted in the browser and does not call the server
 - **Languages**: English only. Amharic and Afaan Oromo are needed
 - **Legal and regulatory**: the scoring rules (ET-PRACTICAL-B) are a **demo rule set**, not the official test. Needs agreement with the licensing authority
 - **Model licences**: check each AI model and dataset licence before commercial use

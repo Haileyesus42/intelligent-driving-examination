@@ -75,17 +75,17 @@ try {
   await shot(p, '02-sessions');
   await p.click('text=S-0418');
   await p.waitForSelector('.map-svg');
-  check((await p.locator('.verd .t').innerText()) === 'Pass', 'S-0418 shows Pass');
-  check((await p.locator('.f').count()) === 6, 'S-0418 lists 6 faults');
+  check(/^pass$/i.test(await p.getByTestId('verdict').innerText()), 'S-0418 shows Pass');
+  check((await p.getByTestId('fault').count()) === 6, 'S-0418 lists 6 faults');
   await p.click('button:has-text("Play")');
   await p.waitForTimeout(1200);
-  check(/^0:0[1-9]/.test(await p.locator('.clock').innerText()), 'replay advances when playing');
-  await p.click('button[aria-label="Pause"]');
-  await p.click('.f:nth-child(4)');
+  check(/^00:0[1-9]/.test(await p.locator('.fx-clock').innerText()), 'replay advances when playing');
+  await p.click('button:has-text("Pause")');
+  await p.getByTestId('fault').nth(3).locator('button').click();
   await p.waitForSelector('text=Evidence for fault 4');
   check(true, 'selecting a fault shows its evidence');
   await shot(p, '03-replay');
-  await p.click("text=Driver"); await p.waitForSelector('.cabs');
+  await p.click('button:text-is("Driver")'); await p.waitForSelector('.cabs');
   check(true, 'driver view toggles');
   await p.click('a:has-text("Candidate report")');
   await p.waitForSelector('.doc');
@@ -131,8 +131,8 @@ try {
 
   // Manager sees the new score; auditor verifies the chain.
   await p.goto(`${BASE}/sessions/S-0418`);
-  await p.waitForSelector('.ring');
-  check((await p.locator('.ring text').first().textContent()) === '88', 'score recalculated to 88 after approval');
+  await p.waitForSelector('[data-testid=score]');
+  check((await p.getByTestId('score').innerText()) === '88/100', 'score recalculated to 88 after approval');
   const a = await newPage();
   await login(a, 'auditor');
   await a.goto(`${BASE}/audit`);
@@ -145,9 +145,9 @@ try {
   const sim = spawnSync('npm', ['run', 'sim-device', '--', '--base', BASE, '--kit', 'K-77'], { encoding: 'utf8' });
   check(sim.status === 0 && /uploaded session S-0422: pass, score 95/.test(sim.stdout), 'simulated device uploads a session (score 95)');
   await p.goto(`${BASE}/sessions/S-0422`);
-  await p.waitForSelector('.integ');
-  check((await p.locator('.integ').innerText()).includes('3/3'), 'uploaded video shows 3/3 segments verified');
-  check(/Candidate consent/.test(await p.locator('.integ').innerText()) && /Simulated \(mock data\)/.test(await p.locator('.integ').innerText()), 'replay shows the consent line (simulated for the mock kit)');
+  await p.waitForSelector('[data-testid=integrity]');
+  check((await p.getByTestId('integrity').innerText()).includes('3/3'), 'uploaded video shows 3/3 segments verified');
+  check(/Candidate consent/i.test(await p.getByTestId('integrity').innerText()) && /Simulated \(mock data\)/.test(await p.getByTestId('integrity').innerText()), 'replay shows the consent line (simulated for the mock kit)');
   await p.goto(`${BASE}/devices`);
   await p.waitForSelector('text=K-77');
   await shot(p, '09-devices');

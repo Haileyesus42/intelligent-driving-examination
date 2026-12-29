@@ -25,7 +25,7 @@ function View({ o }: { o: Oversight }) {
       </div>
       <div className="two">
         <div className="card"><h2>Examiner vs system</h2>
-          <div className="mx" role="table" aria-label="Examiner versus system results">
+          <div className="mx" role="group" aria-label="Examiner versus system results">
             <div className="h" /><div className="h">System pass</div><div className="h">System fail</div>
             <div className="h">Examiner pass</div><div><b>{m.bothPass}</b>agree</div><div className="hot"><b>{m.examinerOnlyPass}</b>disagree</div>
             <div className="h">Examiner fail</div><div><b>{m.systemOnlyPass}</b>disagree</div><div><b>{m.bothFail}</b>agree</div>
@@ -51,7 +51,7 @@ function Trend({ a, b }: { a: number[]; b: number[] }) {
   const line = (s: number[]) => s.map((v, i) => `${x(i)},${y(v)}`).join(' ');
   return (
     <>
-      <div className="sc"><svg id="trend" style={{ minWidth: 560 }} viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Weekly pass rate for examiners and the system">
+      <div className="sc" tabIndex={0} role="region" aria-label="Weekly pass rate chart"><svg id="trend" style={{ minWidth: 560 }} viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Weekly pass rate for examiners and the system">
         {[0, 25, 50, 75, 100].map((v) => <g key={v}><line x1={L} x2={W - R} y1={y(v)} y2={y(v)} stroke="var(--rule)" /><text x={L - 8} y={y(v) + 4} textAnchor="end" fontSize="12" fill="var(--mut)">{v}%</text></g>)}
         {a.map((_, i) => <text key={i} x={x(i)} y={H - 8} textAnchor="middle" fontSize="12" fill="var(--mut)">W{i + 1}</text>)}
         <polyline points={line(a)} fill="none" stroke="var(--coral)" strokeWidth="2.5" strokeLinejoin="round" />

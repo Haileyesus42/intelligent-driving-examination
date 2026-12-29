@@ -1,17 +1,19 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { Icon, StatusBadge, type IconName } from './primitives';
+import { t } from './strings';
 
 export interface NavItem { label: string; href: string; icon: IconName; current?: boolean }
 /** Navigation rail, a status strip that is always visible, and the work area. */
-export function AppShell({ nav, status, children }: { nav: NavItem[]; status: ReactNode; children: ReactNode }) {
+export function AppShell({ nav, status, children, brand }: { nav: NavItem[]; status: ReactNode; children: ReactNode; brand?: ReactNode }) {
   return (
     <div className="shell">
       <nav className="rail" aria-label="Sections">
+        {brand}
         {nav.map((n) => <Link key={n.href} to={n.href} aria-current={n.current ? 'page' : undefined}><Icon name={n.icon} />{n.label}</Link>)}
       </nav>
       <div>
-        <div className="status" role="status">{status}</div>
+        <div className="status">{status}</div>
         <div className="content">{children}</div>
       </div>
     </div>
@@ -19,4 +21,4 @@ export function AppShell({ nav, status, children }: { nav: NavItem[]; status: Re
 }
 
 export const ConnectionState = ({ online }: { online: boolean }) =>
-  online ? <StatusBadge tone="ok">Connected</StatusBadge> : <StatusBadge tone="crit">Offline</StatusBadge>;
+  online ? <span role="status"><StatusBadge tone="ok">{t('connected')}</StatusBadge></span> : <span role="status"><StatusBadge tone="crit">{t('offline')}</StatusBadge></span>;

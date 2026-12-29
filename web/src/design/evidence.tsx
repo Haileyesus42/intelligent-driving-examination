@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { compare, hasDisagreement, timecode } from './logic';
 import { Button, Icon, StatusBadge, type Tone } from './primitives';
 import { t } from './strings';
@@ -6,10 +7,10 @@ export interface Evidence {
   ruleId: string; title: string; timeSec: number; severity: Tone; severityLabel: string; measurement: string; limit: string;
   source: string; confidence: number; points: number;
 }
-export function EvidenceCard({ e, onJump }: { e: Evidence; onJump?: () => void }) {
+export function EvidenceCard({ e, onJump, removed, children }: { e: Evidence; onJump?: () => void; removed?: string; children?: ReactNode }) {
   return (
     <article className="evidence" aria-label={e.title}>
-      <div className="fx-row"><StatusBadge tone={e.severity}>{e.severityLabel}</StatusBadge><StatusBadge tone="provisional">{t('provisional')}</StatusBadge><b>{e.title}</b></div>
+      <div className="fx-row"><StatusBadge tone={e.severity}>{e.severityLabel}</StatusBadge><StatusBadge tone={removed ? 'neutral' : 'provisional'}>{removed ?? t('provisional')}</StatusBadge><b>{e.title}</b></div>
       <dl>
         <dt>Rule</dt><dd className="mono">{e.ruleId}</dd>
         <dt>Time</dt><dd className="mono">{timecode(e.timeSec)}</dd>
@@ -19,6 +20,7 @@ export function EvidenceCard({ e, onJump }: { e: Evidence; onJump?: () => void }
         <dt>Points</dt><dd className="mono">−{e.points}</dd>
         <dt>Clip</dt><dd className="muted">{t('notAvailable')}: {t('noVideoWhy')}</dd>
       </dl>
+      {children}
       {onJump && <div><Button onClick={onJump}><Icon name="play" />Go to {timecode(e.timeSec)}</Button></div>}
     </article>
   );

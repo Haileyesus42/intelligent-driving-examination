@@ -24,3 +24,11 @@
 @media(max-width:1200px){.fx .cols-room{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.fx .cols-room>:nth-child(2){order:-1;grid-column:1/-1}}
 @media(max-width:1000px){.fx .cols-work,.fx .cols-live,.fx .stage{grid-template-columns:minmax(0,1fr)}.fx .stage .cams{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){.fx .cols-room{grid-template-columns:minmax(0,1fr)}.fx .wall{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.fx .shell .rail .brand{display:flex;align-items:center;gap:var(--fx-s2);padding:var(--fx-s2);font-weight:700;font-size:var(--fx-t-lg)}
+.fx .page{max-width:1800px}
+.fx .bars{margin:0}
+.fx .shell>div{min-width:0}
+.fx .list li>button{height:auto;justify-content:flex-start;font-weight:400}
+.fx .list li small{display:block;color:var(--fx-muted)}
+@media(max-width:700px){.fx.app-full .shell{grid-template-rows:auto 1fr}.fx .shell .rail a{flex:none}.fx .shell .rail .brand{flex:none}.fx.app-full .status .end{margin-left:0}}
