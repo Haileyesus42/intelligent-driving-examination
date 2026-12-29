@@ -1,6 +1,9 @@
+import { lazy, Suspense } from 'react';
 import { Link, NavLink, Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
+import { api } from './api';
 import { useAuth } from './auth';
 import { ROLE_LABEL } from './format';
+import { useLoad } from './hooks';
 import { AppealPage, AppealsPage } from './pages/Appeals';
 import { AuditPage } from './pages/Audit';
 import { CandidatePage } from './pages/Candidate';
@@ -13,6 +16,15 @@ import { OversightPage } from './pages/Oversight';
 import { ReplayPage } from './pages/Replay';
 import { ReportPage } from './pages/Report';
 import { SessionsPage } from './pages/Sessions';
+
+/** Component gallery. Sample data only; served in development and demo mode. */
+const Gallery = lazy(() => import('./design/Gallery'));
+function DesignRoute() {
+  const cfg = useLoad(() => api.config(), []);
+  if (!import.meta.env.DEV && cfg.loading) return <p role="status">Loading…</p>;
+  if (!import.meta.env.DEV && !cfg.data?.demoMode) return <Navigate to="/" replace />;
+  return <Suspense fallback={<p role="status">Loading…</p>}><Gallery /></Suspense>;
+}
 
 const Icon = ({ d }: { d: string }) => <svg viewBox="0 0 24 24" aria-hidden="true"><path d={d} /></svg>;
 
@@ -69,6 +81,7 @@ export function App() {
   return (
     <Routes>
       <Route path="/" element={<HomePage />} />
+      <Route path="/design" element={<DesignRoute />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/candidate" element={<CandidatePage />} />
       <Route path="/sessions/:id/report" element={<ReportPage />} />
