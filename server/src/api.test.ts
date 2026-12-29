@@ -4,6 +4,7 @@ import { buildApp } from './app.js';
 import { verifyAudit } from './audit.js';
 import { loadConfig } from './config.js';
 import { openDb, type DB } from './db.js';
+import { pickSecondReviewer } from './repo.js';
 import { DEMO_PASSWORD } from './seed/data.js';
 import { seedDatabase } from './seed/run.js';
 
@@ -151,17 +152,32 @@ describe('appeal workflow', () => {
     const res = await act('A-0093', rev, { ...propose, text: 'no' });
     expect(res.statusCode).toBe(422);
   });
+  it('draws the second reviewer at random from everyone eligible, never the first', () => {
+    const seen = new Set<string>();
+    for (let i = 0; i < 200; i++) seen.add(pickSecondReviewer(db, 'u-r05')!.id);
+    expect([...seen].sort()).toEqual(['u-f02', 'u-f03']);
+    for (let i = 0; i < 50; i++) expect(pickSecondReviewer(db, 'u-f02')).toEqual({ id: 'u-f03', of: 1 });
+  });
+
+  /** Who was drawn, the other one, and the audit entry that recorded the draw. */
+  async function drawn() {
+    const row = db.prepare("SELECT second_reviewer_id AS id FROM appeals WHERE id = 'A-0093'").get() as { id: string };
+    const [mine, other] = row.id === 'u-f02' ? ['f02', 'f03'] : ['f03', 'f02'];
+    return { id: row.id, second: await login(mine!), other: await login(other!) };
+  }
+
   it('removes the fault only after escalation and approval by the assigned second reviewer', async () => {
     const rev = await login('r05');
-    const f02 = await login('f02');
-    const f03 = await login('f03');
     expect((await act('A-0093', rev, propose)).statusCode).toBe(200);
     // The first reviewer cannot approve alone.
     expect((await act('A-0093', rev, { type: 'second_decide', decision: 'approve' })).statusCode).toBe(403);
     expect((await act('A-0093', rev, { type: 'escalate' })).statusCode).toBe(200);
+    const { id, second, other } = await drawn();
+    const entry = db.prepare("SELECT detail FROM audit_events WHERE action = 'appeal.escalate'").get() as { detail: string };
+    expect(JSON.parse(entry.detail)).toMatchObject({ secondReviewerId: id, candidates: 2 });
     // A second reviewer who was not assigned cannot decide it.
-    expect((await act('A-0093', f03, { type: 'second_decide', decision: 'approve' })).statusCode).toBe(404);
-    const ok = await act('A-0093', f02, { type: 'second_decide', decision: 'approve' });
+    expect((await act('A-0093', other, { type: 'second_decide', decision: 'approve' })).statusCode).toBe(404);
+    const ok = await act('A-0093', second, { type: 'second_decide', decision: 'approve' });
     expect(ok.statusCode).toBe(200);
     const mgr = await login('manager');
     const s = (await get('/api/sessions/S-0418', mgr)).json();
@@ -171,10 +187,10 @@ describe('appeal workflow', () => {
   });
   it('keeps the fault when the second reviewer rejects', async () => {
     const rev = await login('r05');
-    const f02 = await login('f02');
     await act('A-0093', rev, propose);
     await act('A-0093', rev, { type: 'escalate' });
-    expect((await act('A-0093', f02, { type: 'second_decide', decision: 'reject' })).statusCode).toBe(200);
+    const { second } = await drawn();
+    expect((await act('A-0093', second, { type: 'second_decide', decision: 'reject' })).statusCode).toBe(200);
     const mgr = await login('manager');
     expect((await get('/api/sessions/S-0418', mgr)).json().result.total).toBe(78);
   });

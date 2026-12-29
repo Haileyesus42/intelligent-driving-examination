@@ -1,3 +1,4 @@
+import { randomInt } from 'node:crypto';
 import {
   scoreSession,
   type Appeal,
@@ -227,9 +228,10 @@ export function overturnFault(db: DB, sessionId: string, faultId: number, note: 
   db.prepare("UPDATE faults SET status = 'overturned_override', status_note = ? WHERE session_id = ? AND id = ?").run(note, sessionId, faultId);
 }
 
-export function pickSecondReviewer(db: DB, firstReviewerId: string): string | null {
-  const r = db.prepare("SELECT id FROM users WHERE role = 'second_reviewer' AND id != ? ORDER BY id LIMIT 1").get(firstReviewerId) as { id: string } | undefined;
-  return r?.id ?? null;
+/** A second reviewer drawn at random from everyone eligible, with the size of the draw for the audit log. */
+export function pickSecondReviewer(db: DB, firstReviewerId: string): { id: string; of: number } | null {
+  const all = db.prepare("SELECT id FROM users WHERE role = 'second_reviewer' AND id != ? ORDER BY id").all(firstReviewerId) as { id: string }[];
+  return all.length ? { id: all[randomInt(all.length)]!.id, of: all.length } : null;
 }
 
 export function allowedActions(a: Appeal, user: { sub: string; role: string }): AppealAction['type'][] | ('approve' | 'reject')[] {

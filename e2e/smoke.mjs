@@ -147,7 +147,8 @@ try {
 
   // Second reviewer approves.
   const f = await newPage();
-  await login(f, 'f02');
+  const drawn = (await (await p.request.get(`${BASE}/api/appeals/A-0093`)).json()).secondReviewerName;
+  await login(f, drawn.endsWith('F-03') ? 'f03' : 'f02');
   await f.goto(`${BASE}/appeals/A-0093`);
   await f.click('button:has-text("Approve override")');
   await f.waitForSelector('text=The score changes from 78 to 88');

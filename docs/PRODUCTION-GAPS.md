@@ -39,7 +39,7 @@ Drives are **simulated** by `server/src/seed/drive.ts` over a mock yard: plausib
 - **Ingest**: detections come from the device and the server does not re-run AI on the video; no resumable upload; segments on local disk; no content-type or malware checks on segments; key rotation is revoke-and-reregister; the device private key is only as safe as the kit's hardware (use a secure element or TPM)
 - **Database**: SQLite is single-writer. Move to Postgres for multi-centre use; add backups and restore drills
 - **Audit anchoring**: publish the chain head hash to an external store so a full rewrite is detectable
-- **Reviewer assignment**: random pick of the lowest-id second reviewer today; needs true random, workload and conflict-of-interest rules
+- **Reviewer assignment**: the second reviewer is drawn at random; the first is the reviewer with the fewest open appeals. Still needs workload balance for second reviewers and conflict-of-interest rules
 - **Authorisation**: no per-centre scoping yet; add tenant isolation before more than one centre
 - **Candidate data**: retention, deletion, consent records, data-subject access. Check Ethiopian data-protection requirements with counsel
 - **Observability**: metrics, tracing, alerting; log shipping

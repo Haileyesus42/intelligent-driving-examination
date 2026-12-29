@@ -77,6 +77,7 @@ export async function appealRoutes(app: FastifyInstance): Promise<void> {
 
       let next = t.appeal;
       let text: string;
+      let drawn: { secondReviewerId: string; candidates: number } | undefined;
       switch (action.type) {
         case 'uphold':
           text = `${who} upheld fault ${fault.id}`;
@@ -90,7 +91,8 @@ export async function appealRoutes(app: FastifyInstance): Promise<void> {
         case 'escalate': {
           const second = pickSecondReviewer(app.db, appeal.reviewerId);
           if (!second) throw new DomainError('no_second_reviewer', 'No second reviewer is available. The override stays not in effect.', 409);
-          next = { ...next, secondReviewerId: second };
+          next = { ...next, secondReviewerId: second.id };
+          drawn = { secondReviewerId: second.id, candidates: second.of };
           text = 'Override escalated to a second reviewer (random, blind); not in effect';
           break;
         }
@@ -110,7 +112,7 @@ export async function appealRoutes(app: FastifyInstance): Promise<void> {
         actorRole: actor.role,
         action: `appeal.${action.type}${action.type === 'second_decide' ? `.${action.decision}` : ''}`,
         entity: `appeal:${id}`,
-        detail: { sessionId: appeal.sessionId, faultId: appeal.faultId, stage: next.stage, ...(result.score !== null ? { newScore: result.score } : {}) },
+        detail: { sessionId: appeal.sessionId, faultId: appeal.faultId, stage: next.stage, ...drawn, ...(result.score !== null ? { newScore: result.score } : {}) },
       });
       return { stage: next.stage };
     });
