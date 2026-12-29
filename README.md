@@ -9,8 +9,8 @@ Evidence-based practical driving-test assessment. Versioned rules decide; appeal
 
 ## What works today
 
-- Public portal at `/`; staff sign-in at `/login`; live 6-camera bus monitor at `/live`
-- Sessions list, full replay (map, driver view, speed, timeline, faults, evidence), candidate report (print-ready)
+- Public portal at `/`; staff sign-in at `/login`; a live-monitoring layout template at `/live` (no feed connected)
+- A decision queue for each role; sessions list, full replay (map, driver view, speed, timeline, faults, evidence), candidate report (print-ready)
 - Appeals: automatic re-analysis result, blind review, AI challenger, escalation, second-reviewer approval, score recalculation
 - **Device upload** (signed, idempotent, hash-verified video): see [docs/INGEST.md](docs/INGEST.md). Try it with `npm run sim-device` while the server runs
 - **Edge software** for the in-vehicle kit (RTK GPS and car-data parsing, on-device fault detection, offline-safe upload queue): see [docs/EDGE.md](docs/EDGE.md). Try it with `npm run edge -- init ...` (steps in that doc)

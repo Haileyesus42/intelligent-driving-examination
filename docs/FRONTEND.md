@@ -1,13 +1,20 @@
 # Operations frontend
 
-## What is rebuilt
-- **App shell** (`web/src/components/Shell.tsx`): sections by role, connection state, light or dark theme (dark by default).
-- **Sessions** (`web/src/pages/Sessions.tsx`): sortable, filterable table; rows stack on phones; arrow keys and Enter.
-- **Evidence view** (`web/src/pages/Replay.tsx`): one master clock drives the map or driver view, timeline, events, vehicle data.
+## Navigation
+| Role | Starts on | Menu |
+|---|---|---|
+| Manager | Queue | Queue, Live, Records, Insight, Admin |
+| Auditor | Audit log | Queue (read only), Live, Records, Insight, Admin |
+| Reviewer, second reviewer | Queue | Queue, Records (assigned tests) |
+| Assessor | Queue | Queue |
 
-- **Independent assessment:** assessors get *My assessments* and a score sheet; managers assign on the session page; comparison at `/sessions/:id/comparison`.
+## Screens
+- **Queue** (`pages/Queue.tsx`): appeals, candidate requests, kit problems and assessments, split into what needs you and what waits on others. Built in the browser from the existing lists (`design/queue.ts`). There are no deadlines, because the server has none. The menu count is up to a minute old.
+- **Case** (`components/Case.tsx`): events, evidence and decision side by side. Used to review a test, decide an appeal (each action is confirmed first) and score an assessment (leaving with unsaved entries asks first).
+- **Records:** tests, candidate requests and the audit log.
+- **Live:** a layout template with placeholder figures. No feed is connected and the page says so.
 
-Appeals, Oversight, Devices, Requests, Audit, Live and Report keep their old page design inside the new shell.
+Oversight, Devices, Requests, Audit and Report keep their old page design inside the new shell.
 
 ## Design system
 `web/src/design/`: tokens in `tokens.css`, components, and text in `strings.ts` (English only).

@@ -14,7 +14,8 @@ function View({ o }: { o: Oversight }) {
   const m = o.matrix;
   return (
     <>
-      <div className="vh"><h1>Oversight</h1><p>{o.headline}.{o.source === 'mock' && ' Mock shadow-pilot data.'}</p></div>
+      <div className="vh"><h1>Oversight</h1><p>{o.headline}.</p></div>
+      {o.source === 'mock' && <p className="st warn" role="note">Illustrative figures. They are not calculated from the tests in this system.</p>}
       <div className="kpis">
         <div><b>{o.tests}</b><span>Tests compared</span></div>
         <div><b>{pct(o.examinerPass, o.tests)}</b><span>Examiners passed</span></div>
