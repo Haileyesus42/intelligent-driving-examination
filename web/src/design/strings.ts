@@ -23,6 +23,10 @@ const en = {
   navSessions: 'Sessions', navLive: 'Live', navAppeals: 'Appeals', navOversight: 'Oversight', navDevices: 'Devices', navRequests: 'Requests', navAudit: 'Audit log',
   portalHome: 'Portal home', demoMode: 'Mock data · demo mode', lightTheme: 'Light theme', signOut: 'Sign out', connected: 'Connected', offline: 'Offline',
   noAccessRole: 'Your role cannot open this page.', backToSessions: 'Back to sessions',
+  // live template
+  notConnected: 'Not connected', liveFeature: 'Live monitoring', liveWhy: 'No live feed is connected. This is the planned layout; nothing on this page comes from a test.',
+  liveCameras: 'Cameras', liveYard: 'Yard position', liveYardFigure: 'Outline of the yard. No vehicle position is shown.', liveStage: 'Stage', liveEvents: 'Events', liveNoEvents: 'Events will appear here when a feed is connected.',
+  camFront: 'Front', camRear: 'Rear', camLeftFront: 'Left front', camRightFront: 'Right front', camLeftRear: 'Left rear', camRightRear: 'Right rear',
   // sessions
   sessionsTitle: 'Test sessions', sessionsBlind: 'Assigned sessions only. Candidate names hidden.', sessionsOpen: 'Select a session to review evidence.',
   filterAll: 'All', filterPass: 'Pass', filterFail: 'Fail', filterAppeal: 'Appealed', filterOther: 'Scoring / invalid', filterGroup: 'Filter sessions', allSessions: 'Sessions',

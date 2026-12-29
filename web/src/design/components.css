@@ -98,3 +98,7 @@
 .fx table.grid-t td::before{content:attr(data-l);flex:0 0 84px;color:var(--fx-muted);font-family:var(--fx-font)}
 .fx .shell .status{gap:var(--fx-s2)}
 }
+
+.fx .figure{width:100%;height:auto;fill:none;stroke:var(--fx-line-strong);stroke-width:2;stroke-linecap:round}
+.fx .video.template{background:var(--fx-raised);color:var(--fx-muted)}
+.fx .video.template figcaption{position:absolute;left:0;right:0;bottom:0;padding:var(--fx-s1) var(--fx-s2);font-size:var(--fx-t-xs);background:var(--fx-surface)}
