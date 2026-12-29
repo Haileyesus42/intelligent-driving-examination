@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { api } from '../api';
+import { useAuth } from '../auth';
 import { Async, Empty } from '../components/Common';
 import { dateTimeOf } from '../format';
 import { useLoad, useScrollToHash } from '../hooks';
@@ -22,6 +23,7 @@ export function RequestsPage() {
 }
 
 function Row({ r, reload }: { r: import('../types').CandidateRequestRow; reload: () => void }) {
+  const { user } = useAuth();
   const [note, setNote] = useState(''); const [err, setErr] = useState(''); const [busy, setBusy] = useState(false);
   const close = async () => { setBusy(true); setErr(''); try { await api.closeCandidateRequest(r.id, note); reload(); } catch (e) { setErr(e instanceof Error ? e.message : 'Could not close'); } finally { setBusy(false); } };
   return (
@@ -31,7 +33,7 @@ function Row({ r, reload }: { r: import('../types').CandidateRequestRow; reload:
       </div>
       <div className="note">{r.candidateName} · {r.sessionId} · {r.centre} · {dateTimeOf(r.createdAt)}</div>
       {r.note && <p style={{ marginTop: 8, whiteSpace: 'pre-wrap' }}>{r.note}</p>}
-      {r.status === 'open' ? (
+      {r.status === 'open' && user?.role !== 'manager' ? <p className="note" style={{ marginTop: 8 }}>Only the centre manager can record this.</p> : r.status === 'open' ? (
         <div className="form" style={{ marginTop: 10 }}>
           <label htmlFor={`n${r.id}`}>What was done (the candidate is not shown this text yet)</label>
           <textarea id={`n${r.id}`} value={note} onChange={(e) => setNote(e.target.value)} rows={2} style={{ width: '100%', fontSize: 16, padding: 10, border: '1px solid var(--rule)', borderRadius: 10, background: 'var(--surf)', color: 'var(--ink)' }} />
