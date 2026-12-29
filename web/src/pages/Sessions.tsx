@@ -1,4 +1,5 @@
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useLocation, useNavigate, useNavigationType, useSearchParams } from 'react-router-dom';
 import { api } from '../api';
 import { useAuth } from '../auth';
 import { isOpenStage, ResultBadge } from '../components/Badges';
@@ -39,8 +40,17 @@ export function SessionsPage({ base }: { base?: string }) {
   // Kept in the address, so that going back to the list keeps them.
   const [params, setParams] = useSearchParams();
   const filter = params.get('filter') ?? 'all';
-  const search = params.get('q') ?? '';
-  const set = (key: string, value: string) => setParams((p) => { if (value) p.set(key, value); else p.delete(key); return p; }, { replace: true });
+  // The address follows a moment behind typing, so the box holds its own text.
+  const [search, setSearch] = useState(params.get('q') ?? '');
+  const arrivedBy = useNavigationType();
+  const { key } = useLocation();
+  useEffect(() => { if (arrivedBy !== 'REPLACE') setSearch(params.get('q') ?? ''); }, [key]);
+  // Built from the browser's address, which is current even before the page has re-rendered.
+  const set = (name: string, value: string) => {
+    const next = new URLSearchParams(window.location.search);
+    if (value) next.set(name, value); else next.delete(name);
+    setParams(next, { replace: true });
+  };
   const blind = user?.role === 'reviewer' || user?.role === 'second_reviewer';
   return (
     <div className="stack-v">
@@ -48,7 +58,7 @@ export function SessionsPage({ base }: { base?: string }) {
       <div className="fx-row" role="group" aria-label={t('filterGroup')}>
         {FILTERS.map(([k, label]) => <Button key={k} aria-pressed={filter === k} onClick={() => set('filter', k === 'all' ? '' : k)}>{t(label)}</Button>)}
       </div>
-      <Load state={state}>{({ sessions }) => <Panel title={t('allSessions')} flush><SessionTable base={base} search={search} onSearch={(q) => set('q', q)} rows={sessions.filter((s) => inFilter(s, filter))} /></Panel>}</Load>
+      <Load state={state}>{({ sessions }) => <Panel title={t('allSessions')} flush><SessionTable base={base} search={search} onSearch={(q) => { setSearch(q); set('q', q); }} rows={sessions.filter((s) => inFilter(s, filter))} /></Panel>}</Load>
     </div>
   );
 }

@@ -299,6 +299,7 @@ try {
   // Filters live in the address, so going back keeps them.
   await mgr.goto(`${BASE}/sessions`); await mgr.waitForSelector('tbody tr');
   await mgr.click('button:text-is("Fail")'); await mgr.fill('input[type=search]', 'Dawit');
+  await mgr.waitForURL((u) => u.searchParams.get('filter') === 'fail' && u.searchParams.get('q') === 'Dawit');
   await mgr.locator('tbody tr a').first().click(); await mgr.waitForURL(/S-0419/); await mgr.waitForSelector('[data-testid=fault]');
   await mgr.goBack(); await mgr.waitForSelector('tbody tr');
   check(await mgr.inputValue('input[type=search]') === 'Dawit' && await mgr.locator('button[aria-pressed=true]:text-is("Fail")').count() === 1, 'going back keeps the filter and search');
