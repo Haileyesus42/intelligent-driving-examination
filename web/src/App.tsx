@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react';
 import { Link, Navigate, Route, Routes } from 'react-router-dom';
 import { api } from './api';
 import { useAuth } from './auth';
+import { NotFound } from './components/NotFound';
 import { homeFor, Shell } from './components/Shell';
 import { StateView } from './design/primitives';
 import { t } from './design/strings';
@@ -44,12 +45,6 @@ function RequireRole({ roles, children }: { roles: string[]; children: React.Rea
 
 const STAFF = ['manager', 'auditor', 'reviewer', 'second_reviewer'];
 
-/** Unknown addresses go to the person's own starting page. */
-function Home() {
-  const { user } = useAuth();
-  return <Navigate to={user ? homeFor(user.role) : '/login'} replace />;
-}
-
 export function App() {
   const { ready } = useAuth();
   if (!ready) return <p className="note" role="status" style={{ padding: 24 }}>Loading…</p>;
@@ -75,7 +70,7 @@ export function App() {
         <Route path="/devices" element={<RequireRole roles={['manager', 'auditor']}><DevicesPage /></RequireRole>} />
         <Route path="/requests" element={<RequireRole roles={['manager', 'auditor']}><RequestsPage /></RequireRole>} />
         <Route path="/audit" element={<RequireRole roles={['auditor']}><AuditPage /></RequireRole>} />
-        <Route path="*" element={<Home />} />
+        <Route path="*" element={<NotFound detail={t('noSuchPage')} />} />
       </Route>
     </Routes>
   );

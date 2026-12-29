@@ -41,7 +41,7 @@ try {
   const newPage = async (w = 1280, h = 900) => {
     const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
     const page = await ctx.newPage();
-    page.on('console', (m) => { if (m.type() === 'error' && !(expect401 && /40[13]/.test(m.text()))) problems.push(`console: ${m.text()}`); });
+    page.on('console', (m) => { if (m.type() === 'error' && !(expect401 && /40[134]|422/.test(m.text()))) problems.push(`console: ${m.text()}`); });
     page.on('pageerror', (e) => problems.push(`pageerror: ${e.message}`));
     page.on('response', (r) => { if (r.status() >= 500) problems.push(`HTTP ${r.status()} ${r.url()}`); });
     return page;
@@ -295,6 +295,14 @@ try {
   await signIn(x, 'manager');
   await x.waitForURL(/\/oversight$/);
   check(true, 'an expired session asks for sign-in and returns to the page');
+  expect401 = false;
+
+  // Wrong addresses say so, in words a person can act on.
+  expect401 = true; // and the refused requests below are expected
+  for (const path of ['/nonsense', '/sessions/S-9999', '/sessions/not-an-id']) {
+    await mgr.goto(`${BASE}${path}`); await mgr.waitForSelector('h1:text-is("Not found")');
+    check(await mgr.locator('button:has-text("Try again")').count() === 0 && !/regex|Unexpected token/i.test(await mgr.locator('main').innerText()), `${path} says it is not found`);
+  }
   expect401 = false;
 
   // Filters live in the address, so going back keeps them.

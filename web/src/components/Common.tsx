@@ -1,9 +1,11 @@
 import type { ReactNode } from 'react';
 import type { Loaded } from '../hooks';
+import { NotFound } from './NotFound';
 
 /** Shows loading, error (with retry) and then children once data exists. */
 export function Async<T>({ state, children }: { state: Loaded<T>; children: (d: T) => ReactNode }) {
   if (state.loading && !state.data) return <p className="note" role="status">Loading…</p>;
+  if (state.error && !state.data && state.missing) return <NotFound detail={state.error} />;
   if (state.error && !state.data) {
     return (
       <div className="card" role="alert">

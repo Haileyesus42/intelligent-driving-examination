@@ -50,6 +50,13 @@ const en = {
   effectReject: 'Keeps fault {n}. The score stays {from}. This cannot be undone.',
   yourEntries: 'Your deductions', leaveUnsaved: 'You have unsaved entries. Leave and lose them?',
   measurements: 'Measurements by source',
+  errNetwork: 'Could not reach the server. Check the connection and try again.',
+  errReply: 'The server sent an unexpected reply. Try again in a moment.',
+  errServer: 'The server could not do that. Try again in a moment.',
+  errServerRef: 'The server could not do that. Try again in a moment. Reference: {ref}',
+  errBusy: 'Too many requests. Wait a minute, then try again.',
+  errNotFound: 'This record does not exist, or you cannot open it.',
+  notFound: 'Not found', noSuchPage: 'There is no page at this address.',
   // live template
   notConnected: 'Not connected', liveFeature: 'Live monitoring', liveWhy: 'No live feed is connected. This is the planned layout; nothing on this page comes from a test.',
   liveCameras: 'Cameras', liveYard: 'Yard position', liveYardFigure: 'Outline of the yard. No vehicle position is shown.', liveStage: 'Stage', liveEvents: 'Events', liveNoEvents: 'Events will appear here when a feed is connected.',

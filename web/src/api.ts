@@ -1,4 +1,5 @@
 import type { AppealAction } from '@fetena/shared';
+import { t } from './design/strings';
 import type { AssessmentEntry, AssessmentRow, AssessmentWork, Comparison, CandidateAccessStatus, CandidateReport, CandidateRequestRow, AppealDetail, Device, AppealListItem, AuditEvent, AuditVerification, Oversight, SessionDetail, SessionSummary, Track, User } from './types';
 
 export class ApiError extends Error {
@@ -10,17 +11,40 @@ export class ApiError extends Error {
 /** Fired when a signed-in staff request is refused because the session is gone. */
 export const SESSION_EXPIRED = 'fetena:session-expired';
 
+/** What the person can do about it, never the parser's or the validator's own words. */
+function explain(status: number, method: string, data: { error?: { code?: string; message?: string; requestId?: string } } | null): string {
+  if (status === 429) return t('errBusy');
+  if (status >= 500) return data?.error?.requestId ? t('errServerRef', { ref: data.error.requestId }) : t('errServer');
+  // A page asking for a record the server cannot parse is an address that leads nowhere.
+  if (method === 'GET' && (status === 404 || data?.error?.code === 'invalid_input')) return t('errNotFound');
+  return data?.error?.message ?? t('errServer');
+}
+
 async function call<T>(method: string, url: string, body?: unknown): Promise<T> {
-  const res = await fetch(url, {
-    method,
-    credentials: 'same-origin',
-    headers: { ...(body !== undefined ? { 'content-type': 'application/json' } : {}), 'x-requested-with': 'fetena' },
-    ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
-  });
-  const text = await res.text();
-  const data = text ? JSON.parse(text) : null;
+  let res: Response;
+  try {
+    res = await fetch(url, {
+      method,
+      credentials: 'same-origin',
+      headers: { ...(body !== undefined ? { 'content-type': 'application/json' } : {}), 'x-requested-with': 'fetena' },
+      ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
+    });
+  } catch {
+    throw new ApiError(0, 'network', t('errNetwork'));
+  }
   if (res.status === 401 && !url.startsWith('/api/candidate/') && url !== '/api/auth/login') window.dispatchEvent(new Event(SESSION_EXPIRED));
-  if (!res.ok) throw new ApiError(res.status, data?.error?.code ?? 'error', data?.error?.message ?? `Request failed (${res.status})`);
+  const text = await res.text();
+  let data;
+  try {
+    data = text ? JSON.parse(text) : null;
+  } catch {
+    // Usually a proxy or an outage page in place of the server's reply.
+    throw new ApiError(res.status, 'bad_reply', t('errReply'));
+  }
+  if (!res.ok) {
+    const missing = method === 'GET' && (res.status === 404 || data?.error?.code === 'invalid_input');
+    throw new ApiError(res.status, missing ? 'not_found' : data?.error?.code ?? 'error', explain(res.status, method, data));
+  }
   return data as T;
 }
 
