@@ -2,6 +2,7 @@
 .fx h1,.fx h2,.fx h3{font-family:var(--fx-font);margin:0;line-height:1.3}
 .fx h1{font-size:var(--fx-t-xl)} .fx h2{font-size:var(--fx-t-lg)} .fx h3{font-size:var(--fx-t-md)}
 .fx :focus-visible{outline:var(--fx-focus);outline-offset:1px}
+.fx a{color:var(--fx-accent)}
 .fx .muted{color:var(--fx-muted)}
 .fx .mono{font-family:var(--fx-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
 .fx .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}

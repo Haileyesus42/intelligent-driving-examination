@@ -19,11 +19,13 @@ import { SessionsPage } from './pages/Sessions';
 
 /** Component gallery. Sample data only; served in development and demo mode. */
 const Gallery = lazy(() => import('./design/Gallery'));
-function DesignRoute() {
+/** Layout proposal for the new screens, gated the same way. */
+const Preview = lazy(() => import('./preview/Preview'));
+function DevRoute({ children }: { children: React.ReactNode }) {
   const cfg = useLoad(() => api.config(), []);
   if (!import.meta.env.DEV && cfg.loading) return <p role="status">Loading…</p>;
   if (!import.meta.env.DEV && !cfg.data?.demoMode) return <Navigate to="/" replace />;
-  return <Suspense fallback={<p role="status">Loading…</p>}><Gallery /></Suspense>;
+  return <Suspense fallback={<p role="status">Loading…</p>}>{children}</Suspense>;
 }
 
 const Icon = ({ d }: { d: string }) => <svg viewBox="0 0 24 24" aria-hidden="true"><path d={d} /></svg>;
@@ -81,7 +83,8 @@ export function App() {
   return (
     <Routes>
       <Route path="/" element={<HomePage />} />
-      <Route path="/design" element={<DesignRoute />} />
+      <Route path="/design" element={<DevRoute><Gallery /></DevRoute>} />
+      <Route path="/preview/*" element={<DevRoute><Preview /></DevRoute>} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/candidate" element={<CandidatePage />} />
       <Route path="/sessions/:id/report" element={<ReportPage />} />

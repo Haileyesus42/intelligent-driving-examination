@@ -70,6 +70,18 @@ export function adjacentEvent(times: readonly number[], t: number, dir: 1 | -1):
   return hit ?? null;
 }
 
+/** Gives each timeline marker a row so that markers closer than `minGap` never cover each other. */
+export function markerRows(times: readonly number[], minGap: number): number[] {
+  const last: number[] = [], rows = new Array<number>(times.length);
+  for (const i of times.map((_, n) => n).sort((a, b) => times[a]! - times[b]!)) {
+    let row = 0;
+    while (last[row] !== undefined && times[i]! - last[row]! < minGap) row++;
+    last[row] = times[i]!;
+    rows[i] = row;
+  }
+  return rows;
+}
+
 export type Agreement = { kind: 'agree' } | { kind: 'differ'; delta: number } | { kind: 'pending' };
 /** Compares points deducted by the system with one assessor. `null` means not submitted, never zero. */
 export function compare(system: number, assessor: number | null): Agreement {

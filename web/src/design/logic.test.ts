@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { adjacentEvent, commandFor, compare, hasDisagreement, matches, nextRow, sortBy, stepRate, timecode } from './logic';
+import { adjacentEvent, commandFor, compare, hasDisagreement, markerRows, matches, nextRow, sortBy, stepRate, timecode } from './logic';
 
 describe('design logic', () => {
   it('formats timecodes without rounding forward', () => {
@@ -34,6 +34,10 @@ describe('design logic', () => {
   it('jumps between events', () => {
     expect(adjacentEvent([60, 41], 41, 1)).toBe(60);
     expect(adjacentEvent([60, 41], 41, -1)).toBeNull();
+  });
+  it('puts crowded markers on separate rows', () => {
+    expect(markerRows([10, 12, 40, 11], 5)).toEqual([0, 2, 0, 1]);
+    expect(markerRows([10, 20], 5)).toEqual([0, 0]);
   });
   it('never treats an unsubmitted score as agreement', () => {
     expect(compare(3, null)).toEqual({ kind: 'pending' });

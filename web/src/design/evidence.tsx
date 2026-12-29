@@ -36,7 +36,7 @@ export interface ComparisonItem { id: string; label: string; system: number; ass
 export function ComparisonGrid({ items, assessors, onlyDisagreements }: { items: ComparisonItem[]; assessors: string[]; onlyDisagreements: boolean }) {
   const rows = items.filter((i) => !onlyDisagreements || hasDisagreement(i.system, i.assessors));
   return (
-    <div className="scroll">
+    <div className="scroll" tabIndex={0} role="region" aria-label="Score comparison table">
       <table className="grid-t" aria-label="Score comparison">
         <thead><tr><th>Item</th><th className="fx-num">System</th>{assessors.map((a) => <th key={a}>{a}</th>)}</tr></thead>
         <tbody>
