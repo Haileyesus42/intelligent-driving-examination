@@ -21,3 +21,8 @@ export function useLoad<T>(fn: () => Promise<T>, deps: unknown[]): Loaded<T> {
   }, [run, n]);
   return { data, error, loading, reload: () => setN((x) => x + 1) };
 }
+
+/** Scrolls to the item named in the address once the list has loaded. */
+export function useScrollToHash(ready: boolean): void {
+  useEffect(() => { if (ready) document.getElementById(window.location.hash.slice(1))?.scrollIntoView(); }, [ready]);
+}

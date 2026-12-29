@@ -99,6 +99,12 @@
 .fx .shell .status{gap:var(--fx-s2)}
 }
 
+.fx .shell .rail .count{margin-left:auto;font:600 var(--fx-t-xs) var(--fx-mono);color:var(--fx-warn)}
+.fx .list li>a.q-item .mono{min-width:64px}
+.fx .q-empty{padding:var(--fx-s3);margin:0}
+.fx .skip{position:absolute;left:-9999px}
+.fx .skip:focus{left:var(--fx-s2);top:var(--fx-s2);z-index:10;background:var(--fx-surface);padding:var(--fx-s2)}
+.fx main:focus{outline:none}
 .fx .figure{width:100%;height:auto;fill:none;stroke:var(--fx-line-strong);stroke-width:2;stroke-linecap:round}
 .fx .video.template{background:var(--fx-raised);color:var(--fx-muted)}
 .fx .video.template figcaption{position:absolute;left:0;right:0;bottom:0;padding:var(--fx-s1) var(--fx-s2);font-size:var(--fx-t-xs);background:var(--fx-surface)}

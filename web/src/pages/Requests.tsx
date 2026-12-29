@@ -2,12 +2,13 @@ import { useState } from 'react';
 import { api } from '../api';
 import { Async, Empty } from '../components/Common';
 import { dateTimeOf } from '../format';
-import { useLoad } from '../hooks';
+import { useLoad, useScrollToHash } from '../hooks';
 
 const KIND: Record<string, string> = { withdraw_consent: 'Withdraw consent', delete_data: 'Delete recording and data', correct_details: 'Correct details' };
 
 export function RequestsPage() {
   const state = useLoad(() => api.candidateRequests(), []);
+  useScrollToHash(!!state.data);
   return (
     <>
       <div className="vh"><h1>Candidate requests</h1><p>Candidate data and consent requests. Nothing is deleted automatically.</p></div>
@@ -24,7 +25,7 @@ function Row({ r, reload }: { r: import('../types').CandidateRequestRow; reload:
   const [note, setNote] = useState(''); const [err, setErr] = useState(''); const [busy, setBusy] = useState(false);
   const close = async () => { setBusy(true); setErr(''); try { await api.closeCandidateRequest(r.id, note); reload(); } catch (e) { setErr(e instanceof Error ? e.message : 'Could not close'); } finally { setBusy(false); } };
   return (
-    <div className="card">
+    <div className="card" id={`r${r.id}`}>
       <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
         <b>{KIND[r.kind] ?? r.kind}</b><span className={`st ${r.status === 'open' ? 'warn' : 'ok'}`}>{r.status === 'open' ? 'Open' : 'Done'}</span>
       </div>

@@ -22,7 +22,13 @@ const en = {
   // shell
   navSessions: 'Sessions', navLive: 'Live', navAppeals: 'Appeals', navOversight: 'Oversight', navDevices: 'Devices', navRequests: 'Requests', navAudit: 'Audit log',
   portalHome: 'Portal home', demoMode: 'Mock data · demo mode', lightTheme: 'Light theme', signOut: 'Sign out', connected: 'Connected', offline: 'Offline',
-  noAccessRole: 'Your role cannot open this page.', backToSessions: 'Back to sessions',
+  noAccessRole: 'Your role cannot open this page.', backHome: 'Back to your start page',
+  // navigation and queue
+  navQueue: 'Queue', navRecords: 'Records', navInsight: 'Insight', navAdmin: 'Admin', tabTests: 'Tests', skip: 'Skip to content',
+  needsYou: 'Needs you', waitingOthers: 'Waiting on others', queueOpen: 'Open', queueClosed: 'Closed', queueShow: 'Show', queueType: 'Filter by type',
+  queueAppeals: 'Appeals', queueRequests: 'Requests', queueKits: 'Kits', queueAssessments: 'Assessments',
+  typeAppeal: 'Appeal', typeRequest: 'Request', typeKit: 'Kit', typeAssessment: 'Assessment',
+  queueNothing: 'Nothing here.', queueFailed: 'Could not load: {what}. The rest is shown.', updated: 'Updated {time}',
   // live template
   notConnected: 'Not connected', liveFeature: 'Live monitoring', liveWhy: 'No live feed is connected. This is the planned layout; nothing on this page comes from a test.',
   liveCameras: 'Cameras', liveYard: 'Yard position', liveYardFigure: 'Outline of the yard. No vehicle position is shown.', liveStage: 'Stage', liveEvents: 'Events', liveNoEvents: 'Events will appear here when a feed is connected.',

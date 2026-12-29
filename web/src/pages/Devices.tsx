@@ -5,12 +5,13 @@ import { api } from '../api';
 import { useAuth } from '../auth';
 import { Async, Empty } from '../components/Common';
 import { dateTimeOf } from '../format';
-import { useLoad } from '../hooks';
+import { useLoad, useScrollToHash } from '../hooks';
 
 export function DevicesPage() {
   const { user } = useAuth();
   const state = useLoad(() => api.devices(), []);
   const [error, setError] = useState('');
+  useScrollToHash(!!state.data);
   const revoke = async (id: string, kit: string) => {
     if (!window.confirm(`Revoke ${kit}? It will no longer be able to upload.`)) return;
     try { await api.revokeDevice(id); setError(''); state.reload(); } catch (e) { setError(e instanceof Error ? e.message : 'Could not revoke'); }
@@ -24,7 +25,7 @@ export function DevicesPage() {
           <div className="card sc"><table className="stack">
             <thead><tr><th>Kit</th><th>ID</th><th>Status</th><th>Last upload contact</th><th>Health</th><th className="r">Sessions</th><th /></tr></thead>
             <tbody>{devices.map((d) => (
-              <tr key={d.id}>
+              <tr key={d.id} id={d.id}>
                 <td data-l="Kit"><b>{d.kit}</b></td><td data-l="ID"><code>{d.id}</code></td>
                 <td data-l="Status"><span className={`st ${d.status === 'active' ? 'ok' : 'bad'}`}>{d.status === 'active' ? 'Active' : 'Revoked'}</span></td>
                 <td data-l="Last seen">{d.lastSeenAt ? dateTimeOf(d.lastSeenAt) : 'Never'}</td>

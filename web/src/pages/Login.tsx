@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
-import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../auth';
+import { homeFor } from '../components/Shell';
 
 const DEMO = [
   ['manager', 'Centre manager', 'Sees all except audit'],
@@ -15,19 +16,19 @@ const Point = ({ children }: { children: React.ReactNode }) => (
 
 export function LoginPage() {
   const { user, signIn, demoMode } = useAuth();
-  const nav = useNavigate();
-  const from = (useLocation().state as { from?: string } | null)?.from ?? '/sessions';
+  const from = (useLocation().state as { from?: string } | null)?.from;
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
-  if (user) return <Navigate to={from} replace />;
+  // Signing in re-renders with a user, and this sends them on.
+  if (user) return <Navigate to={from ?? homeFor(user.role)} replace />;
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     setBusy(true);
     setError('');
-    try { await signIn(username, password); nav(from, { replace: true }); }
+    try { await signIn(username, password); }
     catch (err) { setError(err instanceof Error ? err.message : 'Could not sign in'); }
     finally { setBusy(false); }
   };

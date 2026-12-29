@@ -1,38 +1,11 @@
 import { REASON_CODES, REASON_LABELS, type AppealAction, type ReasonCode } from '@fetena/shared';
 import { useState, type FormEvent } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { api } from '../api';
-import { Async, Empty } from '../components/Common';
+import { Async } from '../components/Common';
 import { STAGE_LABEL, mmss, timeOf } from '../format';
 import { useLoad } from '../hooks';
 import type { AppealDetail } from '../types';
-
-export function AppealsPage() {
-  const state = useLoad(() => api.appeals(), []);
-  const nav = useNavigate();
-  return (
-    <>
-      <div className="vh"><h1>Appeals</h1><p>Automatic re-analysis, then blind review.</p></div>
-      <Async state={state}>
-        {({ appeals }) => appeals.length === 0 ? <Empty title="No appeals">Nothing needs your attention.</Empty> : (
-          <div className="card sc">
-            <table className="stack">
-              <thead><tr><th>Appeal</th><th>Session</th><th>Fault</th><th>Status</th></tr></thead>
-              <tbody>{appeals.map((a) => (
-                <tr key={a.id} className="open" onClick={() => nav(`/appeals/${a.id}`)}>
-                  <td data-l="Appeal"><Link to={`/appeals/${a.id}`} onClick={(e) => e.stopPropagation()}><b>{a.id}</b></Link></td>
-                  <td data-l="Session">{a.session.id} {a.session.candidateName && <span className="note">· {a.session.candidateName}</span>}</td>
-                  <td data-l="Fault">#{a.faultId}</td>
-                  <td data-l="Status"><span className="st warn">{STAGE_LABEL[a.stage]}</span></td>
-                </tr>))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </Async>
-    </>
-  );
-}
 
 export function AppealPage() {
   const { id = '' } = useParams();

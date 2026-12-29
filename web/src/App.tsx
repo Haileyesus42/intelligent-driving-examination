@@ -2,12 +2,12 @@ import { lazy, Suspense } from 'react';
 import { Link, Navigate, Route, Routes } from 'react-router-dom';
 import { api } from './api';
 import { useAuth } from './auth';
-import { Shell } from './components/Shell';
+import { homeFor, Shell } from './components/Shell';
 import { StateView } from './design/primitives';
 import { t } from './design/strings';
 import { useLoad } from './hooks';
-import { AppealPage, AppealsPage } from './pages/Appeals';
-import { AssessmentPage, AssessmentsPage } from './pages/Assessments';
+import { AppealPage } from './pages/Appeals';
+import { AssessmentPage } from './pages/Assessments';
 import { AuditPage } from './pages/Audit';
 import { ComparisonPage } from './pages/Comparison';
 import { CandidatePage } from './pages/Candidate';
@@ -17,6 +17,7 @@ import { HomePage } from './pages/Home';
 import { LivePage } from './pages/Live';
 import { LoginPage } from './pages/Login';
 import { OversightPage } from './pages/Oversight';
+import { QueuePage } from './pages/Queue';
 import { ReplayPage } from './pages/Replay';
 import { ReportPage } from './pages/Report';
 import { SessionsPage } from './pages/Sessions';
@@ -34,14 +35,20 @@ function DevRoute({ children }: { children: React.ReactNode }) {
 
 function RequireRole({ roles, children }: { roles: string[]; children: React.ReactNode }) {
   const { user } = useAuth();
-  if (user?.role === 'assessor' && !roles.includes('assessor')) return <Navigate to="/assessments" replace />;
+  if (user?.role === 'assessor' && !roles.includes('assessor')) return <Navigate to="/queue" replace />;
   if (user && !roles.includes(user.role)) {
-    return <div className="stack-v"><StateView state="denied" detail={t('noAccessRole')} /><Link to="/sessions">{t('backToSessions')}</Link></div>;
+    return <div className="stack-v"><StateView state="denied" detail={t('noAccessRole')} /><Link to={homeFor(user.role)}>{t('backHome')}</Link></div>;
   }
   return <>{children}</>;
 }
 
 const STAFF = ['manager', 'auditor', 'reviewer', 'second_reviewer'];
+
+/** Unknown addresses go to the person's own starting page. */
+function Home() {
+  const { user } = useAuth();
+  return <Navigate to={user ? homeFor(user.role) : '/login'} replace />;
+}
 
 export function App() {
   const { ready } = useAuth();
@@ -58,16 +65,17 @@ export function App() {
         <Route path="/sessions" element={<RequireRole roles={STAFF}><SessionsPage /></RequireRole>} />
         <Route path="/live" element={<RequireRole roles={['manager', 'auditor']}><LivePage /></RequireRole>} />
         <Route path="/sessions/:id" element={<RequireRole roles={STAFF}><ReplayPage /></RequireRole>} />
-        <Route path="/appeals" element={<RequireRole roles={STAFF}><AppealsPage /></RequireRole>} />
+        <Route path="/queue" element={<RequireRole roles={[...STAFF, 'assessor']}><QueuePage /></RequireRole>} />
+        <Route path="/appeals" element={<Navigate to="/queue?type=appeal" replace />} />
         <Route path="/appeals/:id" element={<RequireRole roles={STAFF}><AppealPage /></RequireRole>} />
-        <Route path="/assessments" element={<RequireRole roles={['assessor']}><AssessmentsPage /></RequireRole>} />
+        <Route path="/assessments" element={<Navigate to="/queue" replace />} />
         <Route path="/assessments/:id" element={<RequireRole roles={['assessor']}><AssessmentPage /></RequireRole>} />
         <Route path="/sessions/:id/comparison" element={<RequireRole roles={['manager', 'auditor', 'assessor']}><ComparisonPage /></RequireRole>} />
         <Route path="/oversight" element={<RequireRole roles={['manager', 'auditor']}><OversightPage /></RequireRole>} />
         <Route path="/devices" element={<RequireRole roles={['manager', 'auditor']}><DevicesPage /></RequireRole>} />
         <Route path="/requests" element={<RequireRole roles={['manager', 'auditor']}><RequestsPage /></RequireRole>} />
         <Route path="/audit" element={<RequireRole roles={['auditor']}><AuditPage /></RequireRole>} />
-        <Route path="*" element={<Navigate to="/sessions" replace />} />
+        <Route path="*" element={<Home />} />
       </Route>
     </Routes>
   );

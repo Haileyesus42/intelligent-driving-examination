@@ -47,11 +47,17 @@ try {
     return page;
   };
   const shot = async (page, name) => { if (shots) await page.screenshot({ path: join(shots, `${name}.png`), fullPage: true }); };
-  const login = async (page, user) => {
-    await page.goto(`${BASE}/login`);
+  const signIn = async (page, user) => {
     await page.fill('#u', user); await page.fill('#p', PASSWORD);
     await page.click('button.pri');
-    await page.waitForURL(/\/sessions$/);
+    await page.waitForURL((u) => u.pathname !== '/login');
+  };
+  // Sign in, then open the list of tests.
+  const login = async (page, user) => {
+    await page.goto(`${BASE}/login`);
+    await signIn(page, user);
+    await page.waitForURL(/\/(queue|audit)$/);
+    if (user !== 'auditor') { await page.goto(`${BASE}/sessions`); await page.waitForSelector('tbody tr'); }
   };
 
   // Unauthenticated users are sent to sign-in.
@@ -69,7 +75,16 @@ try {
   expect401 = false;
 
   // Manager: sessions, replay, report, oversight.
-  await login(p, 'manager');
+  await signIn(p, 'manager');
+  await p.waitForURL(/\/sessions$/);
+  check(true, 'sign-in returns to the page that was asked for');
+  await p.goto(`${BASE}/queue`);
+  await p.waitForSelector('text=Waiting on others');
+  check(await p.locator('a.q-item[href="/appeals/A-0093"]').count() === 1, 'the queue lists the open appeal');
+  await p.goto(`${BASE}/live`);
+  await p.waitForSelector('text=No live feed is connected');
+  check(true, 'the live page says it is a template');
+  await p.goto(`${BASE}/sessions`);
   await p.waitForSelector('tbody tr');
   check((await p.locator('tbody tr').count()) === 8, 'manager sees 8 sessions');
   await shot(p, '02-sessions');
@@ -197,7 +212,7 @@ try {
 
   // The blind reviewer sees the appeal, with the candidate's own name masked.
   const rv = await newPage(); await login(rv, 'r05');
-  await rv.goto(`${BASE}/appeals`); await rv.waitForSelector('tbody tr, .card');
+  await rv.goto(`${BASE}/appeals`); await rv.waitForSelector('a.q-item');
   const ids = await rv.$$eval('a[href^="/appeals/A-"]', (as) => as.map((a) => a.getAttribute('href')));
   const newest = ids.map((h) => h.split('/').pop()).sort().pop();
   await rv.goto(`${BASE}/appeals/${newest}`); await rv.waitForSelector('text=wheel, text=measurement', { timeout: 3000 }).catch(() => {});
@@ -222,8 +237,8 @@ try {
   check(true, 'manager assigns two assessors');
   const open = async (user) => {
     const page = await newPage(); await page.goto(`${BASE}/login`);
-    await page.fill('#u', user); await page.fill('#p', PASSWORD); await page.click('button.pri');
-    await page.waitForURL(/\/assessments$/);
+    await signIn(page, user);
+    await page.waitForURL(/\/queue$/);
     await page.click('a:has-text("S-0419")');
     await page.waitForSelector('text=Your score sheet');
     return page;
@@ -255,10 +270,21 @@ try {
   check(/97\/100/.test(table) && /100\/100/.test(table) && /61\/100/.test(table), 'comparison shows the system beside both assessors');
   await shot(mgr, '14-comparison');
 
+  // An ended session goes back to sign-in instead of showing an error.
+  const x = await newPage(); await login(x, 'manager');
+  expect401 = true;
+  await x.context().clearCookies();
+  await x.locator('nav a:has-text("Insight")').click();
+  await x.waitForURL(/\/login/);
+  await signIn(x, 'manager');
+  await x.waitForURL(/\/oversight$/);
+  check(true, 'an expired session asks for sign-in and returns to the page');
+  expect401 = false;
+
   // Narrow phone width: no horizontal scroll on any main view.
   const m = await newPage(400, 800);
   await login(m, 'manager');
-  for (const path of ['/sessions', '/sessions/S-0418', '/sessions/S-0418/report', '/appeals', '/oversight']) {
+  for (const path of ['/queue', '/live', '/sessions', '/sessions/S-0418', '/sessions/S-0418/report', '/appeals', '/oversight']) {
     await m.goto(`${BASE}${path}`);
     await m.waitForLoadState('networkidle');
     const w = await m.evaluate(() => document.documentElement.scrollWidth);

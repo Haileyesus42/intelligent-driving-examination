@@ -1,37 +1,14 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { api } from '../api';
 import { Load } from '../components/Load';
 import { sampleAt, YardMap } from '../components/YardMap';
-import { DataTable, type Column } from '../design/DataTable';
 import { timecode } from '../design/logic';
 import { EventTimeline, PlayerControls, useMasterClock, type PlayerEvent } from '../design/Player';
 import { Button, Panel, StateView, StatusBadge } from '../design/primitives';
 import { t } from '../design/strings';
-import { dateTimeOf } from '../format';
 import { useLoad } from '../hooks';
-import type { AssessmentEntry, AssessmentRow, AssessmentWork, Track } from '../types';
-
-const columns: Column<AssessmentRow>[] = [
-  { key: 'session', label: t('colSession'), value: (r) => r.sessionId, render: (r) => <Link className="mono" tabIndex={-1} to={`/assessments/${r.id}`} onClick={(e) => e.stopPropagation()}>{r.sessionId}</Link> },
-  { key: 'category', label: t('colCategory'), value: (r) => r.category },
-  { key: 'assigned', label: t('colAssigned'), value: (r) => r.assignedAt, render: (r) => dateTimeOf(r.assignedAt) },
-  { key: 'status', label: t('colStatus'), value: (r) => r.status, render: (r) => <StatusBadge tone={r.status === 'submitted' ? 'ok' : 'info'}>{t(r.status)}</StatusBadge> },
-];
-
-export function AssessmentsPage() {
-  const state = useLoad(() => api.assessments(), []);
-  const nav = useNavigate();
-  return (
-    <div className="stack-v">
-      <div><h1>{t('navAssessments')}</h1><p className="muted">{t('assessmentsIntro')}</p></div>
-      <Load state={state}>{({ assessments }) => assessments.length === 0
-        ? <StateView state="empty" detail={t('noAssessments')} />
-        : <Panel title={t('navAssessments')} flush><DataTable label={t('navAssessments')} rows={assessments} columns={columns} rowKey={(r) => r.id} onOpen={(r) => nav(`/assessments/${r.id}`)} /></Panel>}
-      </Load>
-    </div>
-  );
-}
+import type { AssessmentEntry, AssessmentWork, Track } from '../types';
 
 export function AssessmentPage() {
   const { id = '' } = useParams();

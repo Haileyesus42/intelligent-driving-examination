@@ -7,6 +7,9 @@ export class ApiError extends Error {
   }
 }
 
+/** Fired when a signed-in staff request is refused because the session is gone. */
+export const SESSION_EXPIRED = 'fetena:session-expired';
+
 async function call<T>(method: string, url: string, body?: unknown): Promise<T> {
   const res = await fetch(url, {
     method,
@@ -16,6 +19,7 @@ async function call<T>(method: string, url: string, body?: unknown): Promise<T> 
   });
   const text = await res.text();
   const data = text ? JSON.parse(text) : null;
+  if (res.status === 401 && !url.startsWith('/api/candidate/') && url !== '/api/auth/login') window.dispatchEvent(new Event(SESSION_EXPIRED));
   if (!res.ok) throw new ApiError(res.status, data?.error?.code ?? 'error', data?.error?.message ?? `Request failed (${res.status})`);
   return data as T;
 }
