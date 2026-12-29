@@ -7,13 +7,13 @@ import { Load } from '../components/Load';
 import { DataTable, type Column } from '../design/DataTable';
 import { Button, Panel, StatusBadge } from '../design/primitives';
 import { t, type StringKey } from '../design/strings';
-import { STAGE_LABEL, timeOf } from '../format';
+import { STAGE_LABEL, startOf } from '../format';
 import { useLoad } from '../hooks';
 import type { SessionSummary } from '../types';
 
 const columns = (base: string): Column<SessionSummary>[] => [
   { key: 'id', label: t('colSession'), value: (s) => s.id, render: (s) => <Link className="mono" tabIndex={-1} to={`${base}/${s.id}`} onClick={(e) => e.stopPropagation()}>{s.id}</Link> },
-  { key: 'time', label: t('colStart'), value: (s) => s.startedAt, render: (s) => <span className="mono">{timeOf(s.startedAt)}</span> },
+  { key: 'time', label: t('colStart'), value: (s) => s.startedAt, render: (s) => <span className="mono">{startOf(s.startedAt)}</span> },
   { key: 'who', label: t('colCandidate'), value: (s) => s.candidateName ?? t('hiddenName') },
   { key: 'cat', label: t('colCategory'), value: (s) => s.category },
   { key: 'kit', label: t('colKit'), value: (s) => s.kit },

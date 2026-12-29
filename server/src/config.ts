@@ -19,6 +19,7 @@ const schema = z.object({
   SEED_ON_START: bool.optional(),
   /** Shows demo account hints on the login page. Must be off in a real deployment. */
   DEMO_MODE: bool.optional(),
+  DEMO_HISTORY: bool.optional(),
   LOGIN_RATE_MAX: z.coerce.number().int().min(1).default(10),
   WEB_DIST: z.string().optional(),
   /** Where uploaded video segments are stored. Defaults to a folder next to the database. */
@@ -43,6 +44,7 @@ export type Config = {
   TRUST_PROXY: boolean;
   SEED_ON_START: boolean;
   DEMO_MODE: boolean;
+  DEMO_HISTORY: boolean;
   LOGIN_RATE_MAX: number;
   WEB_DIST?: string | undefined;
   SEGMENT_DIR: string;
@@ -70,5 +72,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     COOKIE_SECURE: e.COOKIE_SECURE ?? prod,
     SEED_ON_START: e.SEED_ON_START ?? !prod,
     DEMO_MODE: e.DEMO_MODE ?? !prod,
+    DEMO_HISTORY: e.DEMO_HISTORY ?? true,
   };
 }

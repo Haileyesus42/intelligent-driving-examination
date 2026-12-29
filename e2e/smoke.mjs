@@ -18,7 +18,7 @@ if (shots) mkdirSync(shots, { recursive: true });
 
 const dir = mkdtempSync(join(tmpdir(), 'fetena-e2e-'));
 const server = spawn('node', ['server/dist/index.js'], {
-  env: { ...process.env, NODE_ENV: 'production', JWT_SECRET: 'e2e-secret-e2e-secret-e2e-secret-1234', COOKIE_SECURE: 'false', SEED_ON_START: 'true', DEMO_MODE: 'true', LOGIN_RATE_MAX: '100', PORT: String(PORT), HOST: '127.0.0.1', DATABASE_PATH: join(dir, 'e2e.db'), LOG_LEVEL: 'warn' },
+  env: { ...process.env, NODE_ENV: 'production', JWT_SECRET: 'e2e-secret-e2e-secret-e2e-secret-1234', COOKIE_SECURE: 'false', SEED_ON_START: 'true', DEMO_MODE: 'true', LOGIN_RATE_MAX: '100', DEMO_HISTORY: 'false', PORT: String(PORT), HOST: '127.0.0.1', DATABASE_PATH: join(dir, 'e2e.db'), LOG_LEVEL: 'warn' },
   stdio: ['ignore', 'inherit', 'inherit'],
 });
 

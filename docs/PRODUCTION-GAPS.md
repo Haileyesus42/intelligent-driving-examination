@@ -22,6 +22,9 @@ Be honest with partners and regulators about this list.
 ## Independent assessment
 Built and tested, but a **dry run**: with no video, assessors judge from telemetry and the yard map only, so they cannot see mirror checks or signals and their agreement with the system proves nothing yet. No adjudication, no rule for which result is official, no conflict-of-interest check, and no user administration (assessor accounts exist only in freshly seeded demo data).
 
+## Sample data
+Drives are **simulated** by `server/src/seed/drive.ts` over a mock yard: plausible, not recorded. Camera-derived items (gaze, identity, camera readings, confidence) are invented, oversight figures are a fixed mock that is not computed from the sessions, and the live page is scripted. None of it is evidence of accuracy.
+
 ## Edge software (docs/EDGE.md): what is and is not real
 - **Real and tested**: NMEA and OBD parsing, projection to the yard map, motion-based direction, 7 geometry/telemetry detectors, durable upload queue with retry, device key handling
 - **Never run on real hardware.** No RTK receiver, car, camera or board was available. The simulator feeds correctly formatted text through the real parsers, which proves the logic, not the wiring, timing, noise or vibration of a real car

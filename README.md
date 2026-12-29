@@ -34,6 +34,8 @@ npm run build
 JWT_SECRET=$(openssl rand -hex 32) NODE_ENV=production SEED_ON_START=true DEMO_MODE=true COOKIE_SECURE=false npm start
 ```
 
+Sample data is simulated, not recorded: each candidate has their own drive from a motion model, and the fault readings are measured from it. A new database also gets earlier days of sessions, appeals, kits, requests and assessments (`DEMO_HISTORY=false` leaves them out). To regenerate, move the database file aside and restart.
+
 Demo accounts (mock data only): `manager`, `r05`, `f02`, `f03`, `auditor`. Password for all: `Demo-Passw0rd!`
 
 Docker: `cp .env.example .env`, set `JWT_SECRET`, then `docker compose up --build`. (Not verified in the build environment; see gaps doc.)
