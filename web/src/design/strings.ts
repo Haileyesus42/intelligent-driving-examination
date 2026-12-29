@@ -29,6 +29,10 @@ const en = {
   queueAppeals: 'Appeals', queueRequests: 'Requests', queueKits: 'Kits', queueAssessments: 'Assessments',
   typeAppeal: 'Appeal', typeRequest: 'Request', typeKit: 'Kit', typeAssessment: 'Assessment',
   queueNothing: 'Nothing here.', queueFailed: 'Could not load: {what}. The rest is shown.', updated: 'Updated {time}',
+  // case screen
+  caseEvents: 'Events', caseEvidence: 'Evidence', caseDecision: 'Decision', caseNav: 'Other cases in this list', previous: 'Previous', next: 'Next',
+  zoomFault: 'Zoom on fault', video: 'Video', noVideoStored: 'No video is stored for this test.', stages: 'Jump to stage', shortcuts: 'Keyboard shortcuts',
+  selectedFault: 'Selected fault', details: 'Details: vehicle data, integrity, competency', simulatedFigure: '{a}/{b} (simulated)',
   // live template
   notConnected: 'Not connected', liveFeature: 'Live monitoring', liveWhy: 'No live feed is connected. This is the planned layout; nothing on this page comes from a test.',
   liveCameras: 'Cameras', liveYard: 'Yard position', liveYardFigure: 'Outline of the yard. No vehicle position is shown.', liveStage: 'Stage', liveEvents: 'Events', liveNoEvents: 'Events will appear here when a feed is connected.',

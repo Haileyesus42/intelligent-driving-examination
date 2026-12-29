@@ -31,7 +31,7 @@ export function YardMap({ track, samples, dt, t, faults = [], selectedId, onPin,
   const phase = track.signalPhases.find((p) => live && t >= p[0] && t < p[1])?.[2] ?? 'green';
   const h = track.hatch;
   return (
-    <svg className="map-svg" viewBox={vb} role="img" aria-label={label ?? 'Yard map showing the drive'} style={focus ? { aspectRatio: '24/16' } : undefined}>
+    <svg className={focus ? 'map-svg zoomed' : 'map-svg'} viewBox={vb} role="img" aria-label={label ?? 'Yard map showing the drive'} style={focus ? { aspectRatio: '24/16' } : undefined}>
       <rect className="gr" x={vx} y={vy} width={vw} height={vh} />
       {track.roads.map((r, i) => <path key={`e${i}`} className="rdw" d={r.d} strokeWidth={r.width + 0.4} strokeLinecap={r.cap} strokeLinejoin={r.join} />)}
       {track.roads.map((r, i) => <path key={`r${i}`} className="rd" d={r.d} strokeWidth={r.width} strokeLinecap={r.cap} strokeLinejoin={r.join} />)}

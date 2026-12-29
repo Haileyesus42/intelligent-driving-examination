@@ -47,7 +47,7 @@ export function useMasterClock(duration: number, events: readonly PlayerEvent[],
     const el = e.target as HTMLElement;
     if (e.ctrlKey || e.metaKey || e.altKey || el.closest('select, input, textarea')) return;
     const c = commandFor(e.key);
-    if (!c || (c.type === 'toggle' && el.closest('button'))) return;
+    if (!c || (c.type === 'toggle' && el.closest('button:not(.fx-ev)'))) return;
     e.preventDefault();
     if (c.type === 'toggle') toggle();
     else if (c.type === 'seekBy') { if (Math.abs(c.sec) === FRAME_SEC) setPlaying(false); seek(time + c.sec); }
@@ -100,7 +100,7 @@ export function EventTimeline({ clock, events, phases, lanes = [] }: { clock: Cl
   return (
     <div className="timeline">
       <span className="muted">Phase</span>
-      <div className="lane" onClick={seekAt}>{phases.map(([a, b, name]) => <span key={name} className="phase" style={{ left: pct(a), width: pct(b - a) }}>{name}</span>)}{head}</div>
+      <div className="lane" onClick={seekAt}>{phases.map(([a, b, name]) => <span key={name} className="phase" title={name} style={{ left: pct(a), width: pct(b - a) }}>{name}</span>)}{head}</div>
       <span className="muted">Events</span>
       <div ref={laneRef} className="lane" style={{ height: 24 * (Math.max(0, ...rows) + 1) }}>
         {events.map((e, i) => (

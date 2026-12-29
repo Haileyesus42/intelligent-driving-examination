@@ -27,7 +27,7 @@ const BRIEF = ['id', 'time', 'kit', 'score', 'result', 'appeal'];
 export function SessionTable({ rows, brief, base = '/sessions' }: { rows: SessionSummary[]; brief?: boolean; base?: string }) {
   const nav = useNavigate();
   const all = columns(base);
-  return <DataTable label={t('allSessions')} rows={rows} columns={brief ? all.filter((c) => BRIEF.includes(c.key)) : all} rowKey={(s) => s.id} onOpen={(s) => nav(`${base}/${s.id}`)} />;
+  return <DataTable label={t('allSessions')} rows={rows} columns={brief ? all.filter((c) => BRIEF.includes(c.key)) : all} rowKey={(s) => s.id} onOpen={(s) => nav(`${base}/${s.id}`, { state: { list: rows.map((r) => `${base}/${r.id}`) } })} />;
 }
 
 const FILTERS: [string, StringKey][] = [['all', 'filterAll'], ['pass', 'filterPass'], ['fail', 'filterFail'], ['appeal', 'filterAppeal'], ['other', 'filterOther']];

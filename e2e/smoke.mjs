@@ -100,6 +100,10 @@ try {
   await p.waitForSelector('text=Evidence for fault 4');
   check(true, 'selecting a fault shows its evidence');
   await shot(p, '03-replay');
+  check(await p.locator('.map-svg.zoomed').count() === 0, 'review mode shows the whole yard');
+  await p.locator('button:text-is("Zoom on fault")').click(); await p.waitForSelector('.map-svg.zoomed');
+  await p.locator('[data-testid=fault] button').nth(0).click(); await p.keyboard.press('Space'); await p.waitForSelector('button:has-text("Pause")'); await p.keyboard.press('Space');
+  check(true, 'after choosing a fault, Space plays the evidence');
   await p.click('button:text-is("Driver")'); await p.waitForSelector('.cabs');
   check(true, 'driver view toggles');
   await p.click('a:has-text("Candidate report")');
@@ -160,6 +164,7 @@ try {
   const sim = spawnSync('npm', ['run', 'sim-device', '--', '--base', BASE, '--kit', 'K-77'], { encoding: 'utf8' });
   check(sim.status === 0 && /uploaded session S-0422: pass, score 95/.test(sim.stdout), 'simulated device uploads a session (score 95)');
   await p.goto(`${BASE}/sessions/S-0422`);
+  await p.click('summary:has-text("Details")');
   await p.waitForSelector('[data-testid=integrity]');
   check((await p.getByTestId('integrity').innerText()).includes('3/3'), 'uploaded video shows 3/3 segments verified');
   check(/Candidate consent/i.test(await p.getByTestId('integrity').innerText()) && /Simulated \(mock data\)/.test(await p.getByTestId('integrity').innerText()), 'replay shows the consent line (simulated for the mock kit)');

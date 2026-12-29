@@ -22,7 +22,7 @@ function CameraFigure({ view }: { view: 'front' | 'rear' | 'side' }) {
 
 function YardFigure() {
   return (
-    <svg className="figure" viewBox="0 0 320 150" role="img" aria-label={t('liveYardFigure')}>
+    <svg className="figure yard" viewBox="0 0 320 150" role="img" aria-label={t('liveYardFigure')}>
       <rect x="14" y="14" width="292" height="122" rx="10" strokeWidth="10" />
       <path d="M100 14C130 45 65 60 100 92S115 125 70 136" strokeWidth="10" />
       <rect x="190" y="38" width="46" height="30" />
